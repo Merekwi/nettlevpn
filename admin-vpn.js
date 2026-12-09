@@ -277,7 +277,8 @@
         vless_inbound_not_found: "Указанный inbound не найден в списке VLESS",
         panel_password_required: "Введи пароль панели Marzban"
       };
-      message("vpnPanelMessage", labels[error.message] || details, true);
+      const label = labels[error.message];
+      message("vpnPanelMessage", label ? label + (tags.length ? ". Доступные теги: " + tags.join(", ") : "") : details, true);
     } finally {
       button.disabled = false;
     }
