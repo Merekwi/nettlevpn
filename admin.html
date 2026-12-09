@@ -90,6 +90,19 @@
 
       <section class="app-panel admin-vpn-panel">
         <div class="admin-table-heading">
+          <div><h2>Подписки</h2><p>Действующие, завершённые и отозванные доступы.</p></div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Пользователь</th><th>Тариф</th><th>Начало</th><th>Окончание</th><th>Статус</th><th>Действие</th></tr></thead>
+            <tbody id="vpnAdminGrantsTable"><tr><td colspan="6" class="admin-empty">Загружаем…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="admin-message" id="vpnAdminGrantsMessage" role="status"></p>
+      </section>
+
+      <section class="app-panel admin-vpn-panel">
+        <div class="admin-table-heading">
           <div><h2>VPN-устройства</h2><p>Демонстрационные ключи и их состояние. Настоящих подключений пока нет.</p></div>
           <span class="status-label" id="vpnDeviceAdminCount">—</span>
         </div>
