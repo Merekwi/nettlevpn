@@ -23,6 +23,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check admin.js
           node --check site.js
           node --check sw.js
       - name: Validate manifest
@@ -31,10 +32,14 @@ jobs:
         run: |
           test -s index.html
           test -s app.html
+          test -s admin.html
           test -s styles.css
           test -s app.js
           test -s site.js
           test -s nettle-mark.svg
           grep -q 'href="/styles.css"' index.html
           grep -q 'src="/app.js"' app.html
+          grep -q 'src="/admin.js"' admin.html
+          grep -q 'id="linkTelegram"' app.html
+          grep -q 'id="adminAccess"' app.html
           grep -q 'vpn.nettlegroup.space' CNAME
