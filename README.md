@@ -12,7 +12,7 @@ NettleVPN is a standalone website and responsive account area for Nettle Group.
 - `admin.js` — protected account overview.
 - `site.js` and `sw.js` — small site navigation and optional offline shell.
 
-The interface uses a restrained light palette, Manrope typography, simple borders and only small hover transitions. Local assets use relative paths so the site also renders correctly at the GitHub Pages project URL `/nettlevpn/`.
+The interface uses a restrained light palette, Manrope typography, simple borders and small hover transitions. Local assets use relative paths. If the GitHub Pages fallback address `merekwi.github.io/nettlevpn/` is opened, the frontend redirects to the canonical first-party domain `vpn.nettlegroup.space` so Verify cookies remain available to the account UI.
 
 ## Nettle Verify
 
@@ -30,11 +30,9 @@ Google and Telegram identities remain attached to the same `user_profiles` accou
 
 The account page shows the admin link only when Nettle Verify returns `isAdmin`. The console then calls server-protected `/api/admin/nettlevpn/overview` and `/api/admin/nettlevpn/users`. Both endpoints independently verify the session and the database's `is_admin` flag.
 
-## Hosting and paths
+## Hosting
 
-The repository is published with GitHub Actions. The intended public domain is `https://vpn.nettlegroup.space`. GitHub Pages can also serve the repository below `/nettlevpn/`; relative asset paths and the service worker scope are written to support both locations.
-
-The API allows the canonical VPN origin and GitHub Pages project origin for the frontend requests. Google sign-in started from GitHub Pages returns to the canonical VPN domain so the shared Verify session is first-party on the Nettle Group domain.
+The repository is published with GitHub Actions. The intended public domain is `https://vpn.nettlegroup.space`. The repository contains a `CNAME` file for that domain. The GitHub Pages project URL is treated as a fallback and redirects to the canonical domain before account requests are made.
 
 ## Current service boundary
 
