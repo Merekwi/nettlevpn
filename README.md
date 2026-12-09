@@ -36,4 +36,4 @@ The repository is published with GitHub Actions. The intended public domain is `
 
 ## Current service boundary
 
-The website and shared-account features are implemented. The VPN tunnel itself is not active yet: server nodes, access entitlements, payment processing, per-device provisioning and revocation still need to be deployed. The cabinet reports that clearly rather than displaying a fake connected state.
+The standalone store, wallet balance, demo top-up requests, balance-funded subscriptions and per-device demo keys are implemented. The only configured location is Netherlands / Amsterdam. Demo top-ups require administrator approval; purchases debit the internal wallet and activate or extend a 30-day plan. The wallet/store flow is not connected to a real payment provider, and the demo keys do not form a working VPN configuration. The actual tunnel, server nodes and production payment integration remain to be deployed.
