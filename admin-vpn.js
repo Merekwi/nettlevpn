@@ -40,8 +40,11 @@
       approved: "Активирована",
       rejected: "Отклонена",
       cancelled: "Отменена",
-      active: "Демо-ключ активен",
-      revoked: "Отключён"
+      active: "Активен",
+      revoked: "Отключён",
+      expired: "Истекла",
+      scheduled: "Запланирована",
+      subscription_expired: "Подписка закончилась"
     })[value] || value || "—";
   }
   function userLabel(item) {
