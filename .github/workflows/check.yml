@@ -45,10 +45,13 @@ jobs:
           grep -q '<h1>Технологичный VPN</h1>' index.html
           ! grep -q 'telegram-web-app.js' app.html
           grep -q 'script.src = "https://telegram.org/js/telegram-web-app.js"' app.js
-          grep -q 'не ответил за 10 секунд' app.js
+          grep -q 'не ответил за 7 секунд' app.js
           grep -q 'id="linkTelegram"' app.html
           grep -q 'id="adminAccess"' app.html
           grep -q 'id="infraTitle"' admin.html
+          grep -q 'sessionPromise' app.js
+          grep -q 'AbortController' app.js
+          ! grep -q 'register(' site.js
           ! grep -Eq '(href|src)="/(styles.css|app.js|admin.js|site.js|nettle-mark.svg|manifest.webmanifest)' index.html app.html admin.html
           grep -q 'start_url": "./app.html"' manifest.webmanifest
           grep -q 'new URL(path, ROOT)' sw.js
