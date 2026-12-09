@@ -14,6 +14,7 @@
   }
   let currentUser = null;
   let sessionCheckFinished = false;
+  let sessionPromise = null;
   let authBusy = false;
   let oauthReturned = false;
 
@@ -42,7 +43,7 @@
 
     let response;
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+    const timeoutId = window.setTimeout(() => controller.abort(), 7000);
     try {
       response = await fetch(API + path, {
         method: options.method || "GET",
@@ -150,26 +151,42 @@
   }
 
   async function refreshSession(showMessage = false) {
+    if (sessionPromise) {
+      const result = await sessionPromise;
+      if (showMessage && result) toast("Данные аккаунта обновлены.");
+      return result;
+    }
+
+    sessionPromise = (async () => {
+      try {
+        const data = await api("/api/session");
+        if (data.authenticated && data.user) {
+          renderUser(data.user);
+          if (showMessage) toast("Данные аккаунта обновлены.");
+          return true;
+        }
+
+        renderSignedOut();
+        if (oauthReturned) {
+          setStatus("Авторизация завершилась, но сессия не найдена. Повтори вход.", "error");
+        } else if (showMessage) {
+          setStatus("Активная сессия не найдена. Войди через Google или Telegram.");
+        } else {
+          setStatus("Войди через Google или Telegram, чтобы открыть личный кабинет.");
+        }
+        return false;
+      } catch (error) {
+        renderSignedOut();
+        setAppStatus("Сервис временно недоступен", false);
+        setStatus(error.message || "Не удалось проверить сессию. Нажми «Проверить ещё раз».", "error");
+        return false;
+      }
+    })();
+
     try {
-      const data = await api("/api/session");
-      if (data.authenticated && data.user) {
-        renderUser(data.user);
-        if (showMessage) toast("Данные аккаунта обновлены.");
-        return true;
-      }
-      renderSignedOut();
-      if (oauthReturned) {
-        setStatus("Авторизация завершилась, но сессия не найдена. Повтори вход.", "error");
-      } else if (showMessage) {
-        setStatus("Активная сессия не найдена. Войди через Google или Telegram.");
-      } else {
-        setStatus("Войди через Google или Telegram, чтобы открыть личный кабинет.");
-      }
-      return false;
-    } catch (error) {
-      renderSignedOut();
-      setStatus(error.message, "error");
-      return false;
+      return await sessionPromise;
+    } finally {
+      sessionPromise = null;
     }
   }
 
@@ -359,12 +376,31 @@
     document.head.appendChild(script);
   }
 
+  let tabWasHidden = false;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      tabWasHidden = true;
+      return;
+    }
+    if (tabWasHidden && !currentUser) {
+      tabWasHidden = false;
+      refreshSession();
+    }
+  });
   window.addEventListener("focus", () => {
-    if (!currentUser && document.visibilityState === "visible") refreshSession();
+    if (!currentUser && !sessionPromise && document.visibilityState === "visible") refreshSession();
   });
-  window.addEventListener("pageshow", () => {
-    if (!currentUser) refreshSession();
-  });
+
+  // Remove a stale NettleVPN offline worker so it cannot keep serving an old cabinet bundle.
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(registrations => {
+      const base = new URL("./", location.href).href;
+      return Promise.all(registrations.filter(registration => registration.scope.startsWith(base)).map(registration => registration.unregister()));
+    }).catch(() => {});
+    if ("caches" in window) {
+      caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("nettlevpn-shell-")).map(key => caches.delete(key)))).catch(() => {});
+    }
+  }
 
   handleOAuthReturn();
   refreshSession().then(authenticated => {
