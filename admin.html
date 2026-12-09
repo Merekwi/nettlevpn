@@ -74,10 +74,38 @@
         </div>
         <p class="admin-message" id="usersMessage" role="status"></p>
       </section>
+      <section class="app-panel admin-vpn-panel">
+        <div class="admin-table-heading">
+          <div><h2>Заказы и подписки</h2><p>Заявки на демо-активацию. Деньги не списываются.</p></div>
+          <button type="button" class="button button-secondary" id="refreshVpnAdmin">Обновить</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Заказ</th><th>Пользователь</th><th>Тариф</th><th>Сумма</th><th>Статус</th><th>Действие</th></tr></thead>
+            <tbody id="vpnTicketsTable"><tr><td colspan="6" class="admin-empty">Загружаем…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="admin-message" id="vpnTicketsMessage" role="status"></p>
+      </section>
+
+      <section class="app-panel admin-vpn-panel">
+        <div class="admin-table-heading">
+          <div><h2>VPN-устройства</h2><p>Демонстрационные ключи и их состояние. Настоящих подключений пока нет.</p></div>
+          <span class="status-label" id="vpnDeviceAdminCount">—</span>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Устройство</th><th>Пользователь</th><th>Локация</th><th>Статус</th><th>Создано</th><th>Действие</th></tr></thead>
+            <tbody id="vpnAdminDevicesTable"><tr><td colspan="6" class="admin-empty">Загружаем…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="admin-message" id="vpnAdminDevicesMessage" role="status"></p>
+      </section>
     </div>
 
     <footer class="app-footer"><span>© 2026 NETTLE GROUP</span><span>Доступ проверяется сервером Nettle Verify</span></footer>
   </main>
   <script src="./admin.js?v=6" defer></script>
+  <script src="./admin-vpn.js?v=1" defer></script>
 </body>
 </html>
