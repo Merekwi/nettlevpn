@@ -18,7 +18,7 @@
     }
     return data;
   }
-  function showGuard(title, message, actionText = "Перейти в кабинет", actionHref = "/app.html") {
+  function showGuard(title, message, actionText = "Перейти в кабинет", actionHref = "./app.html") {
     $("adminGuard").hidden = false;
     $("adminWorkspace").hidden = true;
     $("guardTitle").textContent = title;
@@ -125,9 +125,9 @@
     } catch (error) {
       $("adminConnection").textContent = "Ошибка API";
       if (error.status === 401) {
-        showGuard("Нужен вход", "Сначала войди в NettleVPN через свой аккаунт Nettle Verify.", "Войти", "/app.html");
+        showGuard("Нужен вход", "Сначала войди в NettleVPN через свой аккаунт Nettle Verify.", "Войти", "./app.html");
       } else if (error.status === 403) {
-        showGuard("Нет доступа", "Этот аккаунт не имеет прав администратора. Доступ определяется сервером Nettle Verify.", "Вернуться в кабинет", "/app.html");
+        showGuard("Нет доступа", "Этот аккаунт не имеет прав администратора. Доступ определяется сервером Nettle Verify.", "Вернуться в кабинет", "./app.html");
       } else {
         setMessage("overviewMessage", "Не удалось загрузить сводку: " + error.message, true);
       }
@@ -139,11 +139,11 @@
     try {
       const data = await api("/api/session");
       if (!data.authenticated || !data.user) {
-        showGuard("Сначала войди", "Для продолжения необходима активная сессия Nettle Verify.", "Открыть вход", "/app.html");
+        showGuard("Сначала войди", "Для продолжения необходима активная сессия Nettle Verify.", "Открыть вход", "./app.html");
         return;
       }
       if (!data.user.isAdmin) {
-        showGuard("Доступ закрыт", "У этого профиля нет административных прав. Проверка выполняется сервером, поэтому прямое открытие адреса не даст доступ к данным.", "В личный кабинет", "/app.html");
+        showGuard("Доступ закрыт", "У этого профиля нет административных прав. Проверка выполняется сервером, поэтому прямое открытие адреса не даст доступ к данным.", "В личный кабинет", "./app.html");
         return;
       }
       $("adminGuard").hidden = true;
@@ -155,7 +155,7 @@
       ].filter(Boolean).join(" · ") || "Nettle Verify";
       await loadOverview();
     } catch (error) {
-      showGuard("Не удалось проверить доступ", "API Nettle Verify временно недоступен. Попробуй обновить страницу позже.", "Перейти в кабинет", "/app.html");
+      showGuard("Не удалось проверить доступ", "API Nettle Verify временно недоступен. Попробуй обновить страницу позже.", "Перейти в кабинет", "./app.html");
       $("adminConnection").textContent = "Нет соединения";
     }
   }
