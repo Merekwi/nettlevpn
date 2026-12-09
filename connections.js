@@ -33,10 +33,10 @@
     sub.replaceChildren();
     if (data.subscription) {
       sub.append(add("strong", "", "Personal · подписка активна"));
-      sub.append(add("p", "section-copy", "Действует до " + new Date(data.subscription.expires_at).toLocaleDateString("ru-RU") + ". Демонстрационный режим."));
+      sub.append(add("p", "section-copy", "Действует до " + new Date(data.subscription.expires_at).toLocaleDateString("ru-RU") + ". До четырёх устройств."));
     } else {
       sub.append(add("strong", "", "Активной подписки нет"));
-      sub.append(add("p", "section-copy", "Оформи тариф в магазине, чтобы создавать тестовые ключи."));
+      sub.append(add("p", "section-copy", "Оформи тариф в магазине, чтобы получить VLESS-конфигурацию."));
       const link = add("a", "button button-primary", "Открыть магазин");
       link.href = "./store.html";
       sub.append(link);
@@ -56,10 +56,10 @@
       const main = add("div", "connection-main");
       main.append(add("strong", "", device.device_name));
       const state = device.access_status || device.status;
-      const stateText = ({ active: "Демо-ключ активен", revoked: "Отключено", subscription_expired: "Подписка закончилась" })[state] || "Недоступно";
+      const stateText = ({ active: "VLESS-ключ активен", revoked: "Отключено", subscription_expired: "Подписка закончилась", not_provisioned: "Ключ не создан" })[state] || "Недоступно";
       main.append(add("small", "", (device.country_name || "Нидерланды") + " · " + (device.city || "Амстердам") + " · " + stateText));
       if (device.device_key && state === "active") {
-        main.append(add("small", "", "Демонстрационный ключ:"));
+        main.append(add("small", "", "Ключ для Happ (VLESS):"));
         main.append(add("code", "connection-key", device.device_key));
       }
       row.append(main);
@@ -68,7 +68,7 @@
         const copy = add("button", "vpn-mini-button", "Копировать");
         copy.type = "button";
         copy.addEventListener("click", async () => {
-          try { await navigator.clipboard.writeText(device.device_key); message("Демо-ключ скопирован. Подключение недоступно."); }
+          try { await navigator.clipboard.writeText(device.device_key); message("VLESS-ключ скопирован. В Happ выбери «+» → «Вставить из буфера обмена»."); }
           catch (_) { message("Браузер не разрешил копирование ключа.", true); }
         });
         actions.append(copy);
@@ -102,14 +102,14 @@
     const name = $("connectionDeviceName").value.trim() || "Моё устройство";
     busy = true;
     $("connectionAdd").disabled = true;
-    message("Создаём тестовый ключ…");
+    message("Создаём VLESS-конфигурацию…");
     try {
       const result = await api("/api/vpn/devices", {
         method: "POST",
         body: JSON.stringify({ deviceName: name, locationSlug: "nl-amsterdam" })
       });
       $("connectionDeviceName").value = "";
-      message(result.notice || "Демо-ключ создан. Он не подключается.");
+      message(result.notice || "VLESS-ключ создан. Импортируй его в Happ.");
       await load();
     } catch (error) {
       const map = {
@@ -122,7 +122,7 @@
   async function revokeDevice(id) {
     try {
       await api("/api/vpn/devices/revoke", { method: "POST", body: JSON.stringify({ deviceId: Number(id) }) });
-      message("Демо-ключ отключён.");
+      message("Ключ отключён на VPN-сервере.");
       await load();
     } catch (error) { message(error.message || "Не удалось отключить ключ.", true); }
   }
