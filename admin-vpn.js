@@ -37,7 +37,8 @@
     return ({
       awaiting_payment: "Ожидает действия",
       paid_submitted: "Ожидает подтверждения",
-      approved: "Активирована",
+      pending: "Ожидает подтверждения",
+      approved: "Подтверждена",
       rejected: "Отклонена",
       cancelled: "Отменена",
       active: "Активен",
