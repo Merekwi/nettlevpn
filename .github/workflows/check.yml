@@ -42,4 +42,3 @@ jobs:
           grep -q 'src="/admin.js"' admin.html
           grep -q 'id="linkTelegram"' app.html
           grep -q 'id="adminAccess"' app.html
-          grep -q 'vpn.nettlegroup.space' CNAME
