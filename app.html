@@ -54,14 +54,14 @@
           <div class="wallet-copy">
             <span class="wallet-label">Баланс</span>
             <strong id="walletBalance">— ₽</strong>
-            <small id="walletMode">Демо-режим · реальные платежи пока не подключены</small>
+            <small id="walletMode">Пополнения подтверждаются администратором</small>
           </div>
           <button type="button" class="wallet-topup-button" id="walletTopupOpen" aria-label="Пополнить баланс" title="Пополнить баланс">＋</button>
         </div>
         <div class="wallet-topup-form" id="walletTopupForm" hidden>
           <label for="walletTopupAmount">Сумма пополнения, ₽</label>
           <input id="walletTopupAmount" type="number" min="100" max="50000" step="1" value="500">
-          <p>Демо-заявка без списания денег. Баланс изменится после подтверждения администратором.</p>
+          <p>Баланс изменится после проверки поступления перевода администратором.</p>
           <div class="wallet-form-actions">
             <button type="button" class="button button-primary" id="walletTopupCreate">Создать заявку</button>
             <button type="button" class="button button-secondary" id="walletTopupCancel">Отмена</button>
@@ -71,13 +71,23 @@
         <div class="wallet-pending-list" id="walletPendingTopups"></div>
       </section>
 
+      <section class="app-panel" id="vpnConfigPanel">
+        <div class="panel-heading">
+          <h2>Ключ для Happ</h2>
+          <p>После покупки здесь появится персональная VLESS-конфигурация. Скопируй ключ и вставь его в Happ.</p>
+        </div>
+        <div class="connections-list" id="vpnAccountKeys">
+          <p class="vpn-muted">Загружаем конфигурации…</p>
+        </div>
+      </section>
+
       <nav class="app-shortcuts" aria-label="Разделы NettleVPN">
         <a href="./store.html">
           <span><strong>Магазин</strong><small>Тарифы и покупка подписки</small></span>
           <span class="shortcut-arrow">→</span>
         </a>
         <a href="./connections.html">
-          <span><strong>Мои устройства</strong><small>Демо-ключи и управление доступом</small></span>
+          <span><strong>Мои устройства</strong><small>VLESS-ключи и управление доступом</small></span>
           <span class="shortcut-arrow">→</span>
         </a>
       </nav>
@@ -116,6 +126,7 @@
     </footer>
   </main>
   <script src="./app.js?v=8" defer></script>
-  <script src="./wallet.js?v=1" defer></script>
+  <script src="./wallet.js?v=2" defer></script>
+  <script src="./vpn-account.js?v=1" defer></script>
 </body>
 </html>
