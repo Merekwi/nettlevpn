@@ -205,7 +205,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--mint); outline-
 
 /* App shell */
 .app-page { min-height: 100vh; background: radial-gradient(ellipse at 80% 0%,rgba(31,111,72,.19),transparent 42%),var(--bg); }
-.app-shell { width: min(1080px,calc(100% - 44px)); margin: 0 auto; padding: 30px 0 72px; position: relative; z-index: 1; }
+.app-shell { width: min(1080px,calc(100% - 44px)); margin: 0 auto; padding: max(30px,env(safe-area-inset-top,0px)) 0 max(72px,env(safe-area-inset-bottom,0px)); position: relative; z-index: 1; }
 .app-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 23px; border-bottom: 1px solid var(--line); }
 .app-back { font-size: 11px; color: #93a89a; transition: color .2s; }
 .app-back:hover { color: var(--mint); }
@@ -361,7 +361,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--mint); outline-
   .site-footer { width: calc(100% - 38px); padding-bottom: 24px; flex-wrap: wrap; }
   .footer-copy { order: 3; width: 100%; }
   .footer-links { gap: 14px; }
-  .app-shell { width: calc(100% - 34px); padding-top: 18px; }
+  .app-shell { width: calc(100% - 34px); padding-top: max(18px,env(safe-area-inset-top,0px)); padding-bottom: max(72px,env(safe-area-inset-bottom,0px)); }
   .app-intro { padding: 38px 0 21px; }
   .app-layout { grid-template-columns: 1fr; }
   .app-panel-inner { padding: 21px; }
