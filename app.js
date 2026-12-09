@@ -3,7 +3,7 @@
 
   const API = "https://api.nettlegroup.space";
   const $ = id => document.getElementById(id);
-  const tg = window.Telegram?.WebApp || null;
+  let tg = window.Telegram?.WebApp || null;
   const isGithubPagesProject = location.hostname === "merekwi.github.io" && location.pathname.startsWith("/nettlevpn");
   if (isGithubPagesProject) {
     const target = new URL("/app.html", "https://vpn.nettlegroup.space");
@@ -322,18 +322,40 @@
   $("logout").addEventListener("click", logout);
   $("manageVerify").addEventListener("click", openVerify);
 
-  if (tg) {
-    tg.ready();
-    tg.expand();
-    if (tg.setHeaderColor) tg.setHeaderColor("#f6f8f6");
-    if (tg.setBackgroundColor) tg.setBackgroundColor("#f6f8f6");
-    if (tg.BackButton) {
-      tg.BackButton.show();
-      tg.BackButton.onClick(() => {
-        if (tg.close) tg.close();
-        else history.back();
-      });
+  function initializeTelegram() {
+    tg = window.Telegram?.WebApp || null;
+    if (!tg) return;
+    try {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#f6f8f6");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#f6f8f6");
+      if (tg.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(() => {
+          if (tg.close) tg.close();
+          else history.back();
+        });
+      }
+    } catch (error) {
+      console.warn("Telegram Mini App initialization failed:", error);
     }
+    if (!currentUser && tg.initData) telegramMiniAppLogin();
+  }
+
+  function loadTelegramSDK() {
+    if (window.Telegram?.WebApp) {
+      initializeTelegram();
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://telegram.org/js/telegram-web-app.js";
+    script.async = true;
+    script.onload = initializeTelegram;
+    script.onerror = () => {
+      // The ordinary web cabinet remains usable without the Telegram SDK.
+    };
+    document.head.appendChild(script);
   }
 
   window.addEventListener("focus", () => {
@@ -344,7 +366,6 @@
   });
 
   handleOAuthReturn();
-  refreshSession().then(authenticated => {
-    if (!authenticated && tg?.initData) telegramMiniAppLogin();
-  });
+  refreshSession();
+  loadTelegramSDK();
 })();
