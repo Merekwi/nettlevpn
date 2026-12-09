@@ -309,3 +309,11 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   .store-price { text-align: left; }
   .connection-item { flex-direction: column; }
 }
+
+/* Marzban connection form */
+.vpn-provider-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vpn-provider-form label { display: grid; gap: 7px; color: var(--muted); font-size: 10px; font-weight: 700; }
+.vpn-provider-form input { width: 100%; min-width: 0; min-height: 42px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: #fff; font: inherit; font-size: 11px; }
+.admin-form-hint { margin: 12px 0; color: var(--muted-light); font-size: 9px; line-height: 1.7; }
+.admin-form-actions { display: flex; gap: 8px; }
+@media (max-width:560px) { .vpn-provider-form { grid-template-columns: 1fr; } }
