@@ -4,6 +4,14 @@
   const API = "https://api.nettlegroup.space";
   const $ = id => document.getElementById(id);
   const tg = window.Telegram?.WebApp || null;
+  const isGithubPagesProject = location.hostname === "merekwi.github.io" && location.pathname.startsWith("/nettlevpn");
+  if (isGithubPagesProject) {
+    const target = new URL("/app.html", "https://vpn.nettlegroup.space");
+    target.search = location.search;
+    target.hash = location.hash;
+    location.replace(target.toString());
+    return;
+  }
   let currentUser = null;
   let authBusy = false;
   let oauthReturned = false;
@@ -166,7 +174,7 @@
     if (authBusy) return;
     authBusy = true;
 
-    const state = (location.hostname === "merekwi.github.io" ? "gh" : "vn") + randomState();
+    const state = randomState();
     try { sessionStorage.setItem("nettlevpn_oauth_state", state); } catch (_) {}
 
     setStatus(currentUser ? "Переходим к привязке Google…" : "Открываем безопасный вход Google…");
