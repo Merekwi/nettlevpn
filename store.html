@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f8f6">
+  <meta name="description" content="Магазин NettleVPN.">
+  <title>Магазин — NettleVPN</title>
+  <link rel="icon" href="./nettle-mark.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=10">
+</head>
+<body class="app-page">
+  <main class="store-shell">
+    <header class="app-header">
+      <a class="brand" href="./"><img src="./nettle-mark.svg" alt="" class="brand-mark"><span>nettle<span class="brand-accent">vpn</span></span></a>
+      <div class="store-toolbar"><span class="store-balance" id="storeBalance">Баланс: — ₽</span><a class="text-link" href="./app.html">Личный кабинет</a></div>
+    </header>
+
+    <section class="app-intro">
+      <div class="eyebrow">NETTLEVPN / МАГАЗИН</div>
+      <h1>Магазин</h1>
+      <p>Выбери подписку и оплати её с внутреннего баланса.</p>
+    </section>
+
+    <div class="vpn-demo-warning" role="note">
+      <strong>Демонстрационный режим</strong>
+      <span>Пополнение баланса сейчас проводится только через демо-заявку. Реального списания денег нет. Локация и ключи тестовые, подключение к VPN недоступно.</span>
+    </div>
+
+    <section id="storeProducts" class="store-products">
+      <article class="store-product"><p>Загружаем каталог…</p></article>
+    </section>
+    <div class="store-message" id="storeMessage" role="status" aria-live="polite"></div>
+    <div class="store-login" id="storeLogin" hidden>
+      <p class="section-copy">Чтобы покупать подписки и использовать баланс, войди в аккаунт Nettle Verify.</p>
+      <a class="button button-primary" href="./app.html">Войти в аккаунт</a>
+    </div>
+
+    <footer class="app-footer">
+      <span>© 2026 NETTLE GROUP</span>
+      <a href="./app.html">Личный кабинет</a>
+    </footer>
+  </main>
+  <script src="./store.js?v=1" defer></script>
+</body>
+</html>
