@@ -64,9 +64,9 @@
     try {
       const result = await api("/api/wallet/topups", {
         method: "POST",
-        body: JSON.stringify({ amountRub: amount, comment: "Демо-заявка на пополнение без реального платежа." })
+        body: JSON.stringify({ amountRub: amount, comment: "Заявка на пополнение баланса." })
       });
-      setMessage("Заявка " + result.topup.order_code + " создана. Баланс изменится после проверки поступления денег администратором.");
+      setMessage("Заявка " + result.topup.order_code + " создана. Зачисление произойдёт после проверки поступления денег администратором.");
       $("walletTopupForm").hidden = true;
       await refresh();
     } catch (error) {
