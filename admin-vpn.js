@@ -1,0 +1,169 @@
+(() => {
+  "use strict";
+  const API = "https://api.nettlegroup.space";
+  const $ = id => document.getElementById(id);
+  const number = value => new Intl.NumberFormat("ru-RU").format(Number(value || 0));
+
+  async function api(path, options = {}) {
+    const headers = { Accept: "application/json", ...(options.headers || {}) };
+    if (options.body !== undefined) headers["Content-Type"] = "application/json";
+    const response = await fetch(API + path, {
+      method: options.method || "GET", credentials: "include", mode: "cors", cache: "no-store",
+      headers, body: options.body
+    });
+    let data = {};
+    try { data = await response.json(); } catch (_) {}
+    if (!response.ok) throw new Error(data.error || ("HTTP " + response.status));
+    return data;
+  }
+
+  function cell(row, value) {
+    const td = document.createElement("td");
+    td.textContent = value == null || value === "" ? "—" : String(value);
+    row.append(td);
+    return td;
+  }
+  function message(id, text, error = false) {
+    const node = $(id);
+    node.textContent = text || "";
+    node.classList.toggle("error", !!error);
+  }
+  function date(value) {
+    if (!value) return "—";
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" });
+  }
+  function status(value) {
+    return ({
+      awaiting_payment: "Ожидает действия",
+      paid_submitted: "Ожидает подтверждения",
+      approved: "Активирована",
+      rejected: "Отклонена",
+      cancelled: "Отменена",
+      active: "Демо-ключ активен",
+      revoked: "Отключён"
+    })[value] || value || "—";
+  }
+  function userLabel(item) {
+    return item.display_name || item.email || (item.telegram_username ? "@" + item.telegram_username : "Nettle ID " + item.user_id);
+  }
+
+  function renderTickets(tickets) {
+    const body = $("vpnTicketsTable");
+    body.replaceChildren();
+    if (!tickets.length) {
+      const row = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 6; td.className = "admin-empty"; td.textContent = "Заказов пока нет.";
+      row.append(td); body.append(row); return;
+    }
+    tickets.forEach(ticket => {
+      const row = document.createElement("tr");
+      cell(row, ticket.order_code);
+      cell(row, ticket.display_name || ticket.telegram_username && ("@" + ticket.telegram_username) || ("Telegram ID " + (ticket.telegram_id || "—")));
+      cell(row, ticket.service_title || "Personal");
+      cell(row, ticket.amount_label || "149 ₽");
+      cell(row, status(ticket.status));
+      const action = document.createElement("td");
+      if (ticket.status === "paid_submitted") {
+        const approve = document.createElement("button");
+        approve.type = "button"; approve.className = "vpn-mini-button";
+        approve.textContent = "Подтвердить";
+        approve.addEventListener("click", () => decideTicket(ticket.id, "approved"));
+        const reject = document.createElement("button");
+        reject.type = "button"; reject.className = "vpn-mini-button danger";
+        reject.textContent = "Отклонить";
+        reject.addEventListener("click", () => decideTicket(ticket.id, "rejected"));
+        action.append(approve, reject);
+      } else {
+        action.textContent = "—";
+      }
+      row.append(action);
+      body.append(row);
+    });
+  }
+
+  function renderDevices(devices) {
+    const body = $("vpnAdminDevicesTable");
+    body.replaceChildren();
+    $("vpnDeviceAdminCount").textContent = number(devices.length) + " устройств";
+    if (!devices.length) {
+      const row = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 6; td.className = "admin-empty"; td.textContent = "Демо-устройств пока нет.";
+      row.append(td); body.append(row); return;
+    }
+    devices.forEach(device => {
+      const row = document.createElement("tr");
+      cell(row, device.device_name);
+      cell(row, userLabel(device));
+      cell(row, (device.country_name || "Нидерланды") + " · " + (device.city || "Амстердам"));
+      cell(row, status(device.status));
+      cell(row, date(device.created_at));
+      const action = document.createElement("td");
+      if (device.status === "active") {
+        const revoke = document.createElement("button");
+        revoke.type = "button"; revoke.className = "vpn-mini-button danger";
+        revoke.textContent = "Отключить";
+        revoke.addEventListener("click", () => revokeDevice(device.id));
+        action.append(revoke);
+      } else action.textContent = "—";
+      row.append(action);
+      body.append(row);
+    });
+  }
+
+  async function decideTicket(ticketId, decision) {
+    if (decision === "rejected" && !window.confirm("Отклонить демо-заявку?")) return;
+    try {
+      await api("/api/admin/ticket-decision", {
+        method: "POST",
+        body: JSON.stringify({ ticketId: Number(ticketId), decision, comment: decision === "rejected" ? "Демо-заявка отклонена администратором." : "Демо-заявка подтверждена. Реальная оплата не проводилась." })
+      });
+      message("vpnTicketsMessage", decision === "approved" ? "Подписка активирована." : "Заявка отклонена.");
+      await load();
+    } catch (error) { message("vpnTicketsMessage", error.message, true); }
+  }
+
+  async function revokeDevice(deviceId) {
+    if (!window.confirm("Отключить этот демо-ключ?")) return;
+    try {
+      await api("/api/admin/vpn/devices/revoke", {
+        method: "POST", body: JSON.stringify({ deviceId: Number(deviceId) })
+      });
+      message("vpnAdminDevicesMessage", "Демо-ключ отключён.");
+      await load();
+    } catch (error) { message("vpnAdminDevicesMessage", error.message, true); }
+  }
+
+  async function load() {
+    message("vpnTicketsMessage", "Обновляем заявки…");
+    message("vpnAdminDevicesMessage", "Обновляем устройства…");
+    try {
+      const [tickets, devices] = await Promise.all([
+        api("/api/tickets"),
+        api("/api/admin/vpn/devices")
+      ]);
+      renderTickets(tickets.tickets || []);
+      renderDevices(devices.devices || []);
+      message("vpnTicketsMessage", "");
+      message("vpnAdminDevicesMessage", "");
+    } catch (error) {
+      message("vpnTicketsMessage", error.message, true);
+      message("vpnAdminDevicesMessage", error.message, true);
+    }
+  }
+
+  async function initialize() {
+    try {
+      const session = await api("/api/session");
+      if (!session.authenticated || !session.user?.isAdmin) return;
+      $("refreshVpnAdmin").addEventListener("click", load);
+      await load();
+    } catch (error) {
+      message("vpnTicketsMessage", error.message, true);
+    }
+  }
+
+  initialize();
+})();
