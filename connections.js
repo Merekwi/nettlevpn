@@ -41,25 +41,19 @@
       link.href = "./store.html";
       sub.append(link);
     }
-    $("connectionAdd").disabled = !data.subscription || !data.connectable;
-    if (data.subscription && !data.connectable) {
-      message("VPN-сервер ещё не подключён администратором. Создание конфигураций пока закрыто.", true);
-    }
     const list = $("connectionsList");
     list.replaceChildren();
     const devices = data.devices || [];
-    const count = devices.filter(item => (item.access_status || item.status) === "active").length;
-    $("connectionCount").textContent = count + " / " + (data.deviceLimit || 4);
     if (!devices.length) {
-      list.append(add("p", "vpn-muted", "Пока нет устройств."));
+      list.append(add("p", "vpn-muted", "Конфигурация появится автоматически после покупки подписки."));
       return;
     }
     devices.forEach(device => {
       const row = add("article", "connection-item");
       const main = add("div", "connection-main");
-      main.append(add("strong", "", device.device_name));
+      main.append(add("strong", "", "Персональная конфигурация"));
       const state = device.access_status || device.status;
-      const stateText = ({ active: "VLESS-ключ активен", revoked: "Отключено", subscription_expired: "Подписка закончилась", not_provisioned: "Ключ не создан" })[state] || "Недоступно";
+      const stateText = ({ active: "Ключ активен", revoked: "Отключено", subscription_expired: "Подписка закончилась", not_provisioned: "Ключ не создан" })[state] || "Недоступно";
       main.append(add("small", "", (device.country_name || "Нидерланды") + " · " + (device.city || "Амстердам") + " · " + stateText));
       if (device.device_key && state === "active") {
         main.append(add("small", "", "Ключ для Happ (VLESS):"));
@@ -94,38 +88,15 @@
         const link = add("a", "button button-primary", "Войти");
         link.href = "./app.html";
         $("connectionsMessage").append(document.createTextNode(" "), link);
-        $("connectionAdd").disabled = true;
         return;
       }
       render(await api("/api/vpn/dashboard"));
-    } catch (error) { message(error.message || "Не удалось загрузить устройства.", true); }
-  }
-  async function addDevice() {
-    if (busy) return;
-    const name = $("connectionDeviceName").value.trim() || "Моё устройство";
-    busy = true;
-    $("connectionAdd").disabled = true;
-    message("Создаём VLESS-конфигурацию…");
-    try {
-      const result = await api("/api/vpn/devices", {
-        method: "POST",
-        body: JSON.stringify({ deviceName: name, locationSlug: "nl-amsterdam" })
-      });
-      $("connectionDeviceName").value = "";
-      message(result.notice || "VLESS-ключ создан. Импортируй его в Happ.");
-      await load();
-    } catch (error) {
-      const map = {
-        active_subscription_required: "Сначала оформи подписку в магазине.",
-        device_limit_reached: "Лимит в четыре устройства уже достигнут."
-      };
-      message(map[error.message] || error.message, true);
-    } finally { busy = false; if (dashboard) $("connectionAdd").disabled = !dashboard.subscription || !dashboard.connectable; }
+    } catch (error) { message(error.message || "Не удалось загрузить VPN-ключ.", true); }
   }
   async function revokeDevice(id) {
     try {
       await api("/api/vpn/devices/revoke", { method: "POST", body: JSON.stringify({ deviceId: Number(id) }) });
-      message("Ключ отключён на VPN-сервере.");
+      message("Персональная конфигурация отключена на VPN-сервере.");
       await load();
     } catch (error) { message(error.message || "Не удалось отключить ключ.", true); }
   }
