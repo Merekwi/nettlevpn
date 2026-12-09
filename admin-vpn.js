@@ -86,6 +86,59 @@
     });
   }
 
+  function rubles(kopecks) {
+    return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(Number(kopecks || 0) / 100);
+  }
+  function renderTopups(topups) {
+    const body = $("walletTopupsTable");
+    body.replaceChildren();
+    if (!topups.length) {
+      const row = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 6; td.className = "admin-empty"; td.textContent = "Заявок на пополнение пока нет.";
+      row.append(td); body.append(row); return;
+    }
+    topups.forEach(topup => {
+      const row = document.createElement("tr");
+      cell(row, topup.order_code);
+      cell(row, topup.display_name || topup.email || topup.telegram_username && ("@" + topup.telegram_username) || ("Nettle ID " + topup.user_id));
+      cell(row, rubles(topup.amount_kopecks) + " ₽");
+      cell(row, status(topup.status));
+      cell(row, date(topup.created_at));
+      const action = document.createElement("td");
+      if (topup.status === "pending") {
+        const approve = document.createElement("button");
+        approve.type = "button"; approve.className = "vpn-mini-button";
+        approve.textContent = "Зачислить";
+        approve.addEventListener("click", () => decideTopup(topup.id, "approved"));
+        const reject = document.createElement("button");
+        reject.type = "button"; reject.className = "vpn-mini-button danger";
+        reject.textContent = "Отклонить";
+        reject.addEventListener("click", () => decideTopup(topup.id, "rejected"));
+        action.append(approve, reject);
+      } else action.textContent = "—";
+      row.append(action);
+      body.append(row);
+    });
+  }
+
+  async function decideTopup(topupId, decision) {
+    const prompt = decision === "approved" ? "Зачислить демо-сумму на баланс пользователя?" : "Отклонить заявку на пополнение?";
+    if (!window.confirm(prompt)) return;
+    try {
+      await api("/api/admin/wallet/topup-decision", {
+        method: "POST",
+        body: JSON.stringify({
+          topupId: Number(topupId),
+          decision,
+          comment: decision === "approved" ? "Демо-пополнение подтверждено администратором. Реальный платёж не проводился." : "Демо-заявка отклонена администратором."
+        })
+      });
+      message("walletTopupsMessage", decision === "approved" ? "Сумма зачислена на баланс." : "Заявка отклонена.");
+      await load();
+    } catch (error) { message("walletTopupsMessage", error.message, true); }
+  }
+
   function renderDevices(devices) {
     const body = $("vpnAdminDevicesTable");
     body.replaceChildren();
@@ -180,22 +233,22 @@
   }
 
   async function load() {
-    message("vpnTicketsMessage", "Обновляем заявки…");
+    message("walletTopupsMessage", "Обновляем заявки…");
     message("vpnAdminDevicesMessage", "Обновляем устройства…");
     try {
-      const [tickets, grants, devices] = await Promise.all([
-        api("/api/tickets"),
+      const [topups, grants, devices] = await Promise.all([
+        api("/api/admin/wallet/topups"),
         api("/api/admin/grants"),
         api("/api/admin/vpn/devices")
       ]);
-      renderTickets(tickets.tickets || []);
+      renderTopups(topups.topups || []);
       renderGrants(grants.grants || []);
       renderDevices(devices.devices || []);
-      message("vpnTicketsMessage", "");
+      message("walletTopupsMessage", "");
       message("vpnAdminGrantsMessage", "");
       message("vpnAdminDevicesMessage", "");
     } catch (error) {
-      message("vpnTicketsMessage", error.message, true);
+      message("walletTopupsMessage", error.message, true);
       message("vpnAdminGrantsMessage", error.message, true);
       message("vpnAdminDevicesMessage", error.message, true);
     }
@@ -208,7 +261,7 @@
       $("refreshVpnAdmin").addEventListener("click", load);
       await load();
     } catch (error) {
-      message("vpnTicketsMessage", error.message, true);
+      message("walletTopupsMessage", error.message, true);
     }
   }
 
