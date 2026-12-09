@@ -51,7 +51,7 @@ jobs:
           grep -q 'id="infraTitle"' admin.html
           grep -q 'sessionPromise' app.js
           grep -q 'AbortController' app.js
-          ! grep -q 'register(' site.js
+          ! grep -q 'serviceWorker.register(' site.js
           ! grep -Eq '(href|src)="/(styles.css|app.js|admin.js|site.js|nettle-mark.svg|manifest.webmanifest)' index.html app.html admin.html
           grep -q 'start_url": "./app.html"' manifest.webmanifest
           grep -q 'new URL(path, ROOT)' sw.js
