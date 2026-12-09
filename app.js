@@ -40,7 +40,22 @@
     return data;
   }
   function initials(name) {
-    return String(name || "N").trim().split(/\s+/).slice(0, 2).map(x => x[0] || "").join("").toUpperCase() || "N";
+    return String(name || "N").trim().split(/\\s+/).slice(0, 2).map(x => x[0] || "").join("").toUpperCase() || "N";
+  }
+  function setProviderState(provider, linked, detail) {
+    const badge = $(provider + "ProviderBadge");
+    const meta = $(provider + "IdentityMeta");
+    const button = $("link" + (provider === "google" ? "Google" : "Telegram"));
+    if (badge) {
+      badge.textContent = linked ? "Подключён" : "Не подключён";
+      badge.classList.toggle("is-linked", !!linked);
+    }
+    if (meta) meta.textContent = detail || (linked ? "Этот способ входа подключён" : "Можно добавить к профилю");
+    if (button) {
+      button.disabled = !!linked;
+      button.textContent = linked ? "Подключён ✓" : "Привязать ↗";
+      button.classList.toggle("is-connected", !!linked);
+    }
   }
   function renderUser(user) {
     currentUser = user;
@@ -48,7 +63,10 @@
     $("dashboard").classList.add("is-visible");
     const name = user.displayName || "Пользователь Nettle";
     $("userName").textContent = name;
-    const identities = [user.email, user.telegramId ? "Telegram подключён" : null].filter(Boolean);
+    const identities = [
+      user.email || null,
+      user.telegramId ? "Telegram · " + (user.username ? "@" + user.username : "подключён") : null
+    ].filter(Boolean);
     $("userIdentity").textContent = identities.join(" · ") || "Аккаунт Nettle Verify";
     const avatar = $("userAvatar");
     avatar.replaceChildren();
@@ -62,17 +80,26 @@
     } else {
       avatar.textContent = initials(name);
     }
+    setProviderState("google", !!user.googleLinked, user.email || (user.googleLinked ? "Google подключён" : "Почта Google не привязана"));
+    setProviderState("telegram", !!user.telegramLinked, user.telegramId ? (user.username ? "@" + user.username : "Telegram ID подключён") : "Telegram не привязан");
+    const notice = $("identityNotice");
+    if (notice) {
+      notice.textContent = user.googleLinked && user.telegramLinked
+        ? "Оба способа входа связаны с одним профилем. Можно использовать любой из них."
+        : "Второй способ входа можно добавить в любое время. Привязка проверяется Nettle Verify.";
+    }
+    const adminAccess = $("adminAccess");
+    if (adminAccess) adminAccess.hidden = !user.isAdmin;
     setAppStatus("Аккаунт подключён", true);
     toast("Профиль Nettle Verify успешно подтверждён.");
-    if (tg && tg.MainButton) {
-      tg.MainButton.setText("Открыть NettleVPN");
-      tg.MainButton.hide();
-    }
+    if (tg && tg.MainButton) tg.MainButton.hide();
   }
   function renderSignedOut() {
     currentUser = null;
     $("loginView").classList.remove("is-hidden");
     $("dashboard").classList.remove("is-visible");
+    const adminAccess = $("adminAccess");
+    if (adminAccess) adminAccess.hidden = true;
     setAppStatus("Требуется вход", false);
   }
   async function refreshSession(showMessage = false) {
@@ -95,12 +122,13 @@
     crypto.getRandomValues(bytes);
     return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
   }
-  function googleLogin() {
+  function startGoogleAuth() {
     if (authBusy) return;
     authBusy = true;
     const state = randomState();
     try { sessionStorage.setItem("nettlevpn_oauth_state", state); } catch (_) {}
-    setStatus("Переходим к защищённому входу Nettle Verify…");
+    setStatus(currentUser ? "Переходим к привязке Google…" : "Переходим к защищённому входу Nettle Verify…");
+    toast(currentUser ? "Откроется Google для привязки к текущему профилю." : "");
     if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
     const url = new URL(API + "/api/auth/google/start");
     url.searchParams.set("app", "nettlevpn");
@@ -135,6 +163,40 @@
       authBusy = false;
     }
   }
+  async function linkTelegram() {
+    if (!currentUser) return setStatus("Сначала войди в аккаунт.", "error");
+    if (currentUser.telegramLinked) return;
+    if (tg && tg.initData) {
+      const button = $("linkTelegram");
+      if (button) button.disabled = true;
+      toast("Проверяем Telegram и связываем его с текущим профилем…");
+      try {
+        const data = await api("/api/auth/telegram-miniapp", {
+          method: "POST",
+          body: JSON.stringify({ initData: tg.initData })
+        });
+        if (!data.user) throw new Error("telegram_profile_missing");
+        renderUser(data.user);
+        toast("Telegram успешно привязан к текущему аккаунту.");
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      } catch (error) {
+        const messages = {
+          telegram_already_linked: "Этот Telegram уже привязан к другому аккаунту.",
+          admin_identity_link_requires_admin_session: "Чтобы связать администраторский Telegram, сначала войди через него.",
+          telegram_miniapp_signature_invalid_or_expired: "Подпись Telegram устарела. Закрой и заново открой мини-приложение."
+        };
+        toast(messages[error.message] || "Не удалось привязать Telegram: " + error.message);
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+      } finally {
+        if (button) button.disabled = !!(currentUser && currentUser.telegramLinked);
+      }
+      return;
+    }
+    const url = "https://www.nettlegroup.space/account.html";
+    toast("Откроется Nettle Verify. В разделе «Способы входа» привяжи Telegram к этому аккаунту.");
+    if (tg && tg.openLink) tg.openLink(url);
+    else window.open(url, "_blank", "noopener");
+  }
   function handleOAuthReturn() {
     const query = new URLSearchParams(location.search);
     const success = query.get("google");
@@ -143,10 +205,10 @@
       let expected = "";
       try { expected = sessionStorage.getItem("nettlevpn_oauth_state") || ""; } catch (_) {}
       const returned = query.get("state") || "";
-      if (expected && returned && expected !== returned) {
+      if (expected && returned !== expected) {
         setStatus("Не удалось подтвердить возврат после авторизации. Начни вход ещё раз.", "error");
       } else if (success === "success") {
-        setStatus("Google подтвердил аккаунт. Загружаем профиль…", "success");
+        setStatus("Google подтвердил аккаунт. Обновляем профиль…", "success");
       } else if (error) {
         const messages = {
           google_not_configured: "Вход через Google пока не настроен в Nettle Verify.",
@@ -181,7 +243,9 @@
     }
   }
 
-  $("googleLogin").addEventListener("click", googleLogin);
+  $("googleLogin").addEventListener("click", startGoogleAuth);
+  $("linkGoogle").addEventListener("click", startGoogleAuth);
+  $("linkTelegram").addEventListener("click", linkTelegram);
   $("verifyTelegram").addEventListener("click", () => {
     const url = "https://www.nettlegroup.space/account.html";
     if (tg && tg.openLink) tg.openLink(url); else window.open(url, "_blank", "noopener");
