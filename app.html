@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07110f">
+  <meta name="description" content="Личный кабинет NettleVPN. Единый вход через Nettle Verify.">
+  <title>Личный кабинет — NettleVPN</title>
+  <link rel="icon" href="/nettle-mark.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="app-page">
+  <div class="page-noise" aria-hidden="true"></div>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <main class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="/" aria-label="На главную NettleVPN">
+        <span class="brand-icon"><img src="/nettle-mark.svg" alt=""></span>
+        <span class="brand-word">nettle<span>vpn</span></span>
+      </a>
+      <span class="app-status" id="appStatus">Проверяем доступ</span>
+      <a class="app-back" href="/">На сайт ↗</a>
+    </header>
+
+    <section class="app-intro reveal is-visible">
+      <div class="eyebrow"><span class="eyebrow-pulse"></span> PERSONAL SPACE / NETTLE VERIFY</div>
+      <h1>Твой кабинет.<br><span class="headline-gradient">Твоё подключение.</span></h1>
+      <p>Один аккаунт Nettle Verify для входа в NettleVPN. Здесь будут доступны тариф, устройства и настройки подключения.</p>
+    </section>
+
+    <div class="app-layout">
+      <section class="app-panel login-panel login-view" id="loginView">
+        <div class="app-panel-inner">
+          <div class="login-brand-art">
+            <span class="brand-icon"><img src="/nettle-mark.svg" alt=""></span>
+            <span><strong>NETTLE VERIFY</strong><small>Единый аккаунт Nettle Group</small></span>
+          </div>
+          <div class="panel-eyebrow">WELCOME BACK</div>
+          <h2 class="panel-title">Войди в своё пространство</h2>
+          <p class="panel-copy">Используй существующий аккаунт Nettle Verify. Новый пароль для NettleVPN не нужен.</p>
+          <div class="login-actions">
+            <button type="button" class="button login-google" id="googleLogin">
+              <span><b class="google-g">G</b>&nbsp; Продолжить с Google</span><span class="button-arrow">↗</span>
+            </button>
+            <button type="button" class="button login-telegram" id="verifyTelegram">
+              <span>Войти через Nettle Verify / Telegram</span><span class="button-arrow">↗</span>
+            </button>
+          </div>
+          <p class="login-help">В Telegram Mini App вход через Telegram произойдёт автоматически после проверки подписи на сервере. В браузере откроется страница Nettle Verify.</p>
+          <div class="login-status" id="loginStatus" role="status" aria-live="polite"></div>
+        </div>
+        <div class="app-panel-inner" style="padding-top:0">
+          <span class="panel-eyebrow">SECURE SIGN-IN</span>
+          <p class="panel-copy" style="margin-top:7px">NettleVPN не хранит отдельные пароли. Данные профиля проверяются Nettle Verify.</p>
+        </div>
+      </section>
+
+      <section class="app-panel app-dashboard" id="dashboard" aria-live="polite">
+        <div class="app-panel-inner">
+          <div class="panel-eyebrow">ACCOUNT / OVERVIEW</div>
+          <h2 class="panel-title">Рады видеть тебя</h2>
+          <div class="user-card">
+            <div class="user-avatar" id="userAvatar">N</div>
+            <div class="user-details"><strong id="userName">Пользователь</strong><small id="userIdentity">Аккаунт Nettle Verify</small></div>
+          </div>
+
+          <div class="subscription-card">
+            <div class="subscription-top"><span class="subscription-label">NETTLE / PERSONAL</span><span class="subscription-state" id="subscriptionState">Подготовка сервиса</span></div>
+            <h3>Твой интернет.<br>Твои правила.</h3>
+            <p>План Personal · 149 ₽ / месяц · до 4 устройств. Управление подпиской появится здесь после запуска платёжного модуля.</p>
+          </div>
+
+          <div class="device-summary">
+            <div><strong>Лимит устройств</strong><small>Персональные подключения будут отображаться здесь</small></div>
+            <div class="device-count">до 4<small> / план</small></div>
+          </div>
+
+          <div class="notice-panel">
+            <div class="notice-icon">✳</div>
+            <div><strong id="provisionTitle">Инфраструктура готовится</strong><p id="provisionText">Аккаунт Verify подключён. Выпуск персонального профиля станет доступен после настройки VPN-серверов и системы выдачи конфигураций.</p></div>
+          </div>
+
+          <div class="account-actions" style="margin-top:20px">
+            <button class="button button-quiet" id="refreshSession" type="button">Обновить статус ↻</button>
+            <button class="button button-quiet" id="manageVerify" type="button">Настройки Verify ↗</button>
+            <button class="button button-quiet" id="logout" type="button">Выйти</button>
+          </div>
+          <div class="app-toast" id="dashboardToast" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <aside class="app-side-stack">
+        <section class="app-panel app-stat-card reveal is-visible">
+          <div class="panel-eyebrow">01 / IDENTITY</div>
+          <h3>Один профиль</h3>
+          <p>Google и Telegram могут быть связаны в одном аккаунте Nettle Verify. Привязка второго способа входа необязательна.</p>
+          <div class="protocol-placeholder"><span>GOOGLE</span><span>TELEGRAM</span><span>VERIFY</span></div>
+        </section>
+        <section class="app-panel app-stat-card reveal is-visible">
+          <div class="panel-eyebrow">02 / CONTROL</div>
+          <h3>Всё под контролем</h3>
+          <p>Когда серверная часть будет запущена, здесь появятся активные устройства, сроки доступа и действия для управления ими.</p>
+          <div class="protocol-placeholder"><span>DEVICES</span><span>ACCESS</span><span>SETTINGS</span></div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="app-footer">
+      <span>© 2026 NETTLE GROUP</span>
+      <span>AUTH BY <a href="https://www.nettlegroup.space/account.html" target="_blank" rel="noopener">NETTLE VERIFY ↗</a></span>
+      <a href="/">На главную</a>
+    </footer>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>
