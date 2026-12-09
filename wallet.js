@@ -60,13 +60,13 @@
     busy = true;
     const button = $("walletTopupCreate");
     button.disabled = true;
-    setMessage("Создаём заявку на демо-пополнение…");
+    setMessage("Создаём заявку на пополнение…");
     try {
       const result = await api("/api/wallet/topups", {
         method: "POST",
         body: JSON.stringify({ amountRub: amount, comment: "Демо-заявка на пополнение без реального платежа." })
       });
-      setMessage("Заявка " + result.topup.order_code + " создана. Баланс пополнится после подтверждения администратором.");
+      setMessage("Заявка " + result.topup.order_code + " создана. Баланс изменится после проверки поступления денег администратором.");
       $("walletTopupForm").hidden = true;
       await refresh();
     } catch (error) {
