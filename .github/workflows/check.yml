@@ -42,6 +42,9 @@ jobs:
           grep -q 'href="./styles.css' app.html
           grep -q 'src="./app.js' app.html
           grep -q 'src="./admin.js' admin.html
+          grep -q '<h1>Технологичный VPN</h1>' index.html
+          grep -q 'telegram-web-app.js" defer' app.html
+          grep -q 'не ответил за 10 секунд' app.js
           grep -q 'id="linkTelegram"' app.html
           grep -q 'id="adminAccess"' app.html
           grep -q 'id="infraTitle"' admin.html
