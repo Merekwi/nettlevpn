@@ -166,7 +166,7 @@
     if (authBusy) return;
     authBusy = true;
 
-    const state = randomState();
+    const state = (location.hostname === "merekwi.github.io" ? "gh" : "vn") + randomState();
     try { sessionStorage.setItem("nettlevpn_oauth_state", state); } catch (_) {}
 
     setStatus(currentUser ? "Переходим к привязке Google…" : "Открываем безопасный вход Google…");
