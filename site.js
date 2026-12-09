@@ -1,23 +1,13 @@
 (() => {
   "use strict";
-  if (location.hostname === "merekwi.github.io" && location.pathname.startsWith("/nettlevpn")) {
-    location.replace("https://vpn.nettlegroup.space/" + location.hash);
-    return;
-  }
-  const toggle = document.querySelector(".mobile-menu-toggle");
-  const header = document.querySelector(".site-header");
-  if (toggle && header) {
-    toggle.addEventListener("click", () => {
-      const open = toggle.getAttribute("aria-expanded") !== "true";
-      toggle.setAttribute("aria-expanded", String(open));
-      header.classList.toggle("menu-open", open);
-    });
-  }
-  if ("serviceWorker" in navigator && location.protocol === "https:") {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(error => {
-        console.warn("NettleVPN offline shell was not registered:", error);
-      });
-    });
+  // NettleVPN does not need an offline worker: always load the current account and scripts.
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(registrations => {
+      const base = new URL("./", location.href).href;
+      return Promise.all(registrations.filter(registration => registration.scope.startsWith(base)).map(registration => registration.unregister()));
+    }).catch(() => {});
+    if ("caches" in window) {
+      caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("nettlevpn-shell-")).map(key => caches.delete(key)))).catch(() => {});
+    }
   }
 })();
