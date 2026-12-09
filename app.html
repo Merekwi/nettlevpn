@@ -68,6 +68,28 @@
             <div class="user-avatar" id="userAvatar">N</div>
             <div class="user-details"><strong id="userName">Пользователь</strong><small id="userIdentity">Аккаунт Nettle Verify</small></div>
           </div>
+          <section class="identity-manager" aria-labelledby="identityTitle">
+            <div class="identity-heading">
+              <div><div class="panel-eyebrow">ACCOUNT SECURITY</div><h3 id="identityTitle">Способы входа</h3></div>
+              <span class="identity-secure"><span></span> Защищено Verify</span>
+            </div>
+            <p class="identity-intro">Свяжи Google и Telegram с одним профилем. Тогда можно будет входить любым из этих способов без создания второго аккаунта.</p>
+            <div class="identity-grid">
+              <article class="identity-option">
+                <div class="identity-symbol google-symbol">G</div>
+                <div class="identity-copy"><strong>Google</strong><small id="googleIdentityMeta">Проверенный вход</small></div>
+                <span class="identity-badge" id="googleProviderBadge">Не подключён</span>
+                <button class="identity-action" type="button" id="linkGoogle">Привязать ↗</button>
+              </article>
+              <article class="identity-option">
+                <div class="identity-symbol telegram-symbol">↗</div>
+                <div class="identity-copy"><strong>Telegram</strong><small id="telegramIdentityMeta">Вход одним нажатием</small></div>
+                <span class="identity-badge" id="telegramProviderBadge">Не подключён</span>
+                <button class="identity-action" type="button" id="linkTelegram">Привязать ↗</button>
+              </article>
+            </div>
+            <p class="identity-note" id="identityNotice">Второй способ входа можно добавить в любое время. Отвязка здесь пока не поддерживается.</p>
+          </section>
 
           <div class="subscription-card">
             <div class="subscription-top"><span class="subscription-label">NETTLE / PERSONAL</span><span class="subscription-state" id="subscriptionState">Подготовка сервиса</span></div>
@@ -90,6 +112,7 @@
             <button class="button button-quiet" id="manageVerify" type="button">Настройки Verify ↗</button>
             <button class="button button-quiet" id="logout" type="button">Выйти</button>
           </div>
+          <a class="button button-admin" id="adminAccess" href="/admin.html" hidden><span>Панель администратора</span><span class="button-arrow">↗</span></a>
           <div class="app-toast" id="dashboardToast" role="status" aria-live="polite"></div>
         </div>
       </section>
