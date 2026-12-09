@@ -27,7 +27,7 @@ No credentials, bot token, database connection string or OAuth secret are stored
 
 ## Hosting
 
-The repository is prepared for GitHub Pages with the custom domain `vpn.nettlegroup.space` via the `CNAME` file. Enable Pages for the `main` branch in the repository settings and configure the domain's DNS according to GitHub Pages instructions. Keep HTTPS enabled.
+The repository includes a GitHub Pages deployment workflow and a `CNAME` file for `vpn.nettlegroup.space`. To publish it, open **Settings → Pages**, set **Source** to **GitHub Actions**, and configure `vpn.nettlegroup.space` as the custom domain there. Then point the domain's DNS to GitHub Pages and keep HTTPS enabled. A CNAME file alone does not activate Pages or configure the domain.
 
 The Nettle Verify API must allow `https://vpn.nettlegroup.space` as an app origin. This project includes the corresponding backend change in the `Merekwi/nettlegroup` repository and a deployment smoke test for the NettleVPN Google OAuth redirect.
 
