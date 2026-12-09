@@ -3,102 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#06100c">
-  <meta name="description" content="Панель администратора NettleVPN.">
+  <meta name="theme-color" content="#f6f8f6">
   <title>Администрирование — NettleVPN</title>
-  <link rel="icon" href="/nettle-mark.svg" type="image/svg+xml">
+  <link rel="icon" href="./nettle-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body class="admin-page">
-  <div class="page-noise" aria-hidden="true"></div>
   <main class="admin-shell">
-    <header class="admin-header">
-      <a class="brand" href="/" aria-label="NettleVPN — на главную">
-        <span class="brand-icon"><img src="/nettle-mark.svg" alt=""></span>
-        <span class="brand-word">nettle<span>vpn</span></span>
-      </a>
-      <div class="admin-header-actions">
-        <a class="admin-header-link" href="/app.html">Личный кабинет ↗</a>
-        <a class="admin-header-link" href="/">Главная</a>
-      </div>
+    <header class="app-header">
+      <a class="brand" href="./"><img src="./nettle-mark.svg" alt="" class="brand-mark"><span>nettle<span class="brand-accent">vpn</span></span></a>
+      <a class="text-link" href="./app.html">Личный кабинет</a>
     </header>
 
-    <section class="admin-guard" id="adminGuard" hidden>
-      <div class="admin-guard-icon" id="guardIcon">⌑</div>
-      <div class="eyebrow">NETTLEVPN / RESTRICTED AREA</div>
+    <section class="admin-guard app-panel" id="adminGuard" hidden>
       <h2 id="guardTitle">Проверяем права доступа</h2>
       <p id="guardText">Панель доступна только администраторам Nettle Verify.</p>
-      <a class="button button-primary" id="guardAction" href="/app.html"><span>Перейти в кабинет</span><span class="button-arrow">↗</span></a>
+      <a class="button button-primary" id="guardAction" href="./app.html">Перейти в кабинет</a>
     </section>
 
     <div id="adminWorkspace" hidden>
-      <section class="admin-hero">
-        <div>
-          <div class="eyebrow"><span class="eyebrow-pulse"></span> NETTLE GROUP / ADMIN CONSOLE</div>
-          <h1>Панель управления<span class="headline-gradient">.</span></h1>
-          <p>Пользователи, способы входа и состояние инфраструктуры NettleVPN. Данные доступны только подтверждённому администратору.</p>
-        </div>
-        <div class="admin-live"><i></i><span id="adminConnection">Проверяем API</span></div>
+      <section class="app-intro">
+        <div class="eyebrow">NETTLEVPN / АДМИНИСТРИРОВАНИЕ</div>
+        <h1>Панель управления</h1>
+        <p>Аккаунты и способы входа Nettle Verify.</p>
+        <span class="app-status" id="adminConnection">Проверяем API</span>
       </section>
 
-      <section class="admin-stat-grid" aria-label="Статистика аккаунтов">
-        <article class="admin-stat"><span class="admin-stat-label">Всего аккаунтов</span><strong class="admin-stat-value" id="statAccounts">—</strong><small class="admin-stat-note">Профили Nettle Verify</small></article>
-        <article class="admin-stat"><span class="admin-stat-label">Telegram</span><strong class="admin-stat-value" id="statTelegram">—</strong><small class="admin-stat-note">Подтверждённые ID</small></article>
-        <article class="admin-stat"><span class="admin-stat-label">Google</span><strong class="admin-stat-value" id="statGoogle">—</strong><small class="admin-stat-note">Связанные профили</small></article>
-        <article class="admin-stat"><span class="admin-stat-label">Оба способа входа</span><strong class="admin-stat-value" id="statLinked">—</strong><small class="admin-stat-note">Telegram + Google</small></article>
-        <article class="admin-stat"><span class="admin-stat-label">Администраторы</span><strong class="admin-stat-value" id="statAdmins">—</strong><small class="admin-stat-note">Роль на стороне API</small></article>
+      <section class="admin-stat-grid">
+        <article class="admin-stat"><span>Всего аккаунтов</span><strong id="statAccounts">—</strong></article>
+        <article class="admin-stat"><span>Telegram</span><strong id="statTelegram">—</strong></article>
+        <article class="admin-stat"><span>Google</span><strong id="statGoogle">—</strong></article>
+        <article class="admin-stat"><span>Оба способа входа</span><strong id="statLinked">—</strong></article>
+        <article class="admin-stat"><span>Администраторы</span><strong id="statAdmins">—</strong></article>
       </section>
 
-      <section class="admin-section-grid">
-        <article class="admin-card">
-          <div class="admin-card-heading">
-            <div><h2>Состояние сервиса</h2><p>Состояние VPN-инфраструктуры, а не только сайта.</p></div>
-            <span class="admin-provider active">API / VERIFY</span>
-          </div>
-          <div class="admin-system-status">
-            <div class="admin-system-icon">◌</div>
-            <div><strong id="infraTitle">Инфраструктура ещё не подключена</strong><p id="infraMessage">Серверные узлы, выпуск персональных ключей и проверка подписки пока не настроены. Панель не показывает фиктивный статус «онлайн».</p></div>
-          </div>
-          <div class="admin-system-meta"><span>Вход: Nettle Verify</span><span>Профили: общие</span><span>VPN-узлы: не настроены</span></div>
-          <div class="admin-message" id="overviewMessage" role="status" aria-live="polite"></div>
+      <section class="admin-grid">
+        <article class="app-panel">
+          <h2>Состояние сервиса</h2>
+          <p id="infraMessage">VPN-серверы и выдача подключений ещё не настроены.</p>
+          <span class="status-label">VPN-инфраструктура не запущена</span>
+          <p id="overviewMessage" class="admin-message" role="status"></p>
         </article>
-        <article class="admin-card">
-          <div class="admin-card-heading"><div><h2>Администратор</h2><p>Текущая сессия Nettle Verify.</p></div></div>
-          <div class="admin-account-name" id="adminName">—</div>
-          <span class="admin-account-sub" id="adminIdentity">—</span>
-          <div class="admin-message">Управление ролью администратора выполняется сервером. Кнопки повышения прав в браузере отсутствуют.</div>
-          <button type="button" class="admin-button" id="refreshAdmin">Обновить данные ↻</button>
+        <article class="app-panel">
+          <h2>Администратор</h2>
+          <strong id="adminName">—</strong>
+          <p id="adminIdentity">—</p>
+          <button type="button" class="button button-secondary" id="refreshAdmin">Обновить данные</button>
         </article>
       </section>
 
-      <section class="admin-card" style="margin-top:15px">
-        <div class="admin-card-heading">
-          <div><h2>Аккаунты пользователей</h2><p>Недавно активные профили и привязанные способы входа.</p></div>
-          <span class="admin-provider" id="userCount">0 записей</span>
+      <section class="app-panel">
+        <div class="admin-table-heading">
+          <div><h2>Пользователи</h2><p>Последние активные профили.</p></div>
+          <span class="status-label" id="userCount">0 записей</span>
         </div>
         <div class="admin-toolbar">
-          <input class="admin-search" type="search" id="userSearch" maxlength="100" placeholder="Поиск по имени, email, Telegram ID или username">
-          <button type="button" class="admin-button" id="searchUsers">Найти</button>
-          <button type="button" class="admin-button" id="clearSearch">Сбросить</button>
+          <input class="admin-search" type="search" id="userSearch" maxlength="100" placeholder="Имя, email или Telegram ID">
+          <button type="button" class="button button-secondary" id="searchUsers">Найти</button>
+          <button type="button" class="button button-secondary" id="clearSearch">Сбросить</button>
         </div>
         <div class="admin-table-wrap">
           <table class="admin-table">
-            <thead><tr><th>Пользователь</th><th>Идентификаторы</th><th>Способы входа</th><th>Роль</th><th>Обновлён</th></tr></thead>
-            <tbody id="usersTable"><tr><td colspan="5" class="admin-empty">Загружаем список…</td></tr></tbody>
+            <thead><tr><th>Пользователь</th><th>Telegram</th><th>Способы входа</th><th>Роль</th><th>Изменён</th></tr></thead>
+            <tbody id="usersTable"><tr><td colspan="5" class="admin-empty">Загружаем…</td></tr></tbody>
           </table>
         </div>
-        <div class="admin-message" id="usersMessage" role="status" aria-live="polite"></div>
+        <p class="admin-message" id="usersMessage" role="status"></p>
       </section>
     </div>
 
-    <footer class="admin-footer">
-      <span>© 2026 NETTLE GROUP · NETTLEVPN ADMIN</span>
-      <span>Сессия и права проверяются сервером Nettle Verify</span>
-    </footer>
+    <footer class="app-footer"><span>© 2026 NETTLE GROUP</span><span>Доступ проверяется сервером Nettle Verify</span></footer>
   </main>
-  <script src="/admin.js" defer></script>
+  <script src="./admin.js?v=4" defer></script>
 </body>
 </html>
