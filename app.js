@@ -1,35 +1,52 @@
 (() => {
   "use strict";
+
   const API = "https://api.nettlegroup.space";
   const $ = id => document.getElementById(id);
-  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  const tg = window.Telegram?.WebApp || null;
   let currentUser = null;
   let authBusy = false;
+  let oauthReturned = false;
 
   function setStatus(message, type = "") {
-    const el = $("loginStatus");
-    if (!el) return;
-    el.textContent = message || "";
-    el.className = "login-status" + (type ? " is-" + type : "");
+    const node = $("loginStatus");
+    if (!node) return;
+    node.textContent = message || "";
+    node.className = "login-status" + (type ? " is-" + type : "");
   }
+
   function toast(message) {
-    const el = $("dashboardToast");
-    if (el) el.textContent = message || "";
+    const node = $("dashboardToast");
+    if (node) node.textContent = message || "";
   }
-  function setAppStatus(label, authenticated) {
-    const el = $("appStatus");
-    if (!el) return;
-    el.textContent = label;
-    el.classList.toggle("is-authenticated", !!authenticated);
+
+  function setAppStatus(message, authenticated = false) {
+    const node = $("appStatus");
+    if (!node) return;
+    node.textContent = message;
+    node.classList.toggle("is-authenticated", authenticated);
   }
+
   async function api(path, options = {}) {
-    const response = await fetch(API + path, {
-      method: options.method || "GET",
-      credentials: "include",
-      cache: "no-store",
-      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-      body: options.body
-    });
+    const headers = { Accept: "application/json", ...(options.headers || {}) };
+    if (options.body !== undefined) headers["Content-Type"] = "application/json";
+
+    let response;
+    try {
+      response = await fetch(API + path, {
+        method: options.method || "GET",
+        credentials: "include",
+        mode: "cors",
+        cache: "no-store",
+        headers,
+        body: options.body
+      });
+    } catch (error) {
+      const networkError = new Error("Не удалось соединиться с Nettle Verify. Проверь интернет и попробуй ещё раз.");
+      networkError.cause = error;
+      throw networkError;
+    }
+
     let data = {};
     try { data = await response.json(); } catch (_) {}
     if (!response.ok) {
@@ -39,35 +56,43 @@
     }
     return data;
   }
+
   function initials(name) {
-    return String(name || "N").trim().split(/\\s+/).slice(0, 2).map(x => x[0] || "").join("").toUpperCase() || "N";
+    return String(name || "N").trim().split(/\s+/).slice(0, 2)
+      .map(part => part[0] || "").join("").toUpperCase() || "N";
   }
+
   function setProviderState(provider, linked, detail) {
+    const isGoogle = provider === "google";
     const badge = $(provider + "ProviderBadge");
     const meta = $(provider + "IdentityMeta");
-    const button = $("link" + (provider === "google" ? "Google" : "Telegram"));
+    const button = $("link" + (isGoogle ? "Google" : "Telegram"));
+
     if (badge) {
       badge.textContent = linked ? "Подключён" : "Не подключён";
       badge.classList.toggle("is-linked", !!linked);
     }
-    if (meta) meta.textContent = detail || (linked ? "Этот способ входа подключён" : "Можно добавить к профилю");
+    if (meta) meta.textContent = detail || (linked ? "Способ входа привязан" : "Можно добавить к профилю");
     if (button) {
       button.disabled = !!linked;
-      button.textContent = linked ? "Подключён ✓" : "Привязать ↗";
-      button.classList.toggle("is-connected", !!linked);
+      button.textContent = linked ? "Подключён" : "Привязать";
     }
   }
+
   function renderUser(user) {
     currentUser = user;
-    $("loginView").classList.add("is-hidden");
-    $("dashboard").classList.add("is-visible");
+    $("loginView").hidden = true;
+    $("dashboard").hidden = false;
+
     const name = user.displayName || "Пользователь Nettle";
     $("userName").textContent = name;
-    const identities = [
+
+    const identity = [
       user.email || null,
-      user.telegramId ? "Telegram · " + (user.username ? "@" + user.username : "подключён") : null
+      user.telegramId ? (user.username ? "@" + user.username : "Telegram подключён") : null
     ].filter(Boolean);
-    $("userIdentity").textContent = identities.join(" · ") || "Аккаунт Nettle Verify";
+    $("userIdentity").textContent = identity.join(" · ") || "Аккаунт Nettle Verify";
+
     const avatar = $("userAvatar");
     avatar.replaceChildren();
     if (user.avatarUrl && /^https:\/\//i.test(user.avatarUrl)) {
@@ -80,135 +105,164 @@
     } else {
       avatar.textContent = initials(name);
     }
-    setProviderState("google", !!user.googleLinked, user.email || (user.googleLinked ? "Google подключён" : "Почта Google не привязана"));
-    setProviderState("telegram", !!user.telegramLinked, user.telegramId ? (user.username ? "@" + user.username : "Telegram ID подключён") : "Telegram не привязан");
+
+    setProviderState("google", !!user.googleLinked, user.email || (user.googleLinked ? "Google привязан" : "Аккаунт Google не привязан"));
+    setProviderState("telegram", !!user.telegramLinked, user.telegramId ? (user.username ? "@" + user.username : "Telegram привязан") : "Аккаунт Telegram не привязан");
+
     const notice = $("identityNotice");
     if (notice) {
       notice.textContent = user.googleLinked && user.telegramLinked
-        ? "Оба способа входа связаны с одним профилем. Можно использовать любой из них."
-        : "Второй способ входа можно добавить в любое время. Привязка проверяется Nettle Verify.";
+        ? "Google и Telegram связаны с одним аккаунтом. Для входа можно использовать любой способ."
+        : "Второй способ входа можно добавить в любое время. Привязка проверяется на сервере.";
     }
-    const adminAccess = $("adminAccess");
-    if (adminAccess) adminAccess.hidden = !user.isAdmin;
-    setAppStatus("Аккаунт подключён", true);
-    toast("Профиль Nettle Verify успешно подтверждён.");
-    if (tg && tg.MainButton) tg.MainButton.hide();
+
+    const adminLink = $("adminAccess");
+    if (adminLink) adminLink.hidden = !user.isAdmin;
+
+    setAppStatus("Вы вошли", true);
+    toast("Аккаунт Nettle Verify подключён.");
+    if (tg?.MainButton) tg.MainButton.hide();
   }
+
   function renderSignedOut() {
     currentUser = null;
-    $("loginView").classList.remove("is-hidden");
-    $("dashboard").classList.remove("is-visible");
-    const adminAccess = $("adminAccess");
-    if (adminAccess) adminAccess.hidden = true;
-    setAppStatus("Требуется вход", false);
+    $("loginView").hidden = false;
+    $("dashboard").hidden = true;
+    if ($("adminAccess")) $("adminAccess").hidden = true;
+    setAppStatus("Не выполнен вход", false);
   }
+
   async function refreshSession(showMessage = false) {
     try {
       const data = await api("/api/session");
       if (data.authenticated && data.user) {
         renderUser(data.user);
-        if (showMessage) toast("Статус аккаунта обновлён.");
-      } else {
-        renderSignedOut();
-        if (showMessage) setStatus("Активная сессия не найдена. Войди через Nettle Verify.", "");
+        if (showMessage) toast("Данные аккаунта обновлены.");
+        return true;
       }
+      renderSignedOut();
+      if (oauthReturned) {
+        setStatus("Авторизация завершилась, но сессия не найдена. Повтори вход.", "error");
+      } else if (showMessage) {
+        setStatus("Активная сессия не найдена. Войди через Google или Telegram.");
+      } else {
+        setStatus("Войди через Google или Telegram, чтобы открыть личный кабинет.");
+      }
+      return false;
     } catch (error) {
       renderSignedOut();
-      setStatus("Не удалось связаться с Nettle Verify: " + error.message, "error");
+      setStatus(error.message, "error");
+      return false;
     }
   }
+
   function randomState() {
     const bytes = new Uint8Array(24);
     crypto.getRandomValues(bytes);
-    return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
   }
+
   function startGoogleAuth() {
     if (authBusy) return;
     authBusy = true;
+
     const state = randomState();
     try { sessionStorage.setItem("nettlevpn_oauth_state", state); } catch (_) {}
-    setStatus(currentUser ? "Переходим к привязке Google…" : "Переходим к защищённому входу Nettle Verify…");
-    toast(currentUser ? "Откроется Google для привязки к текущему профилю." : "");
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+
+    setStatus(currentUser ? "Переходим к привязке Google…" : "Открываем безопасный вход Google…");
     const url = new URL(API + "/api/auth/google/start");
     url.searchParams.set("app", "nettlevpn");
     url.searchParams.set("state", state);
+
+    if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
     window.location.assign(url.toString());
   }
+
   async function telegramMiniAppLogin() {
-    if (!tg || !tg.initData) return false;
-    if (authBusy) return true;
+    if (!tg?.initData || authBusy) return false;
     authBusy = true;
-    setStatus("Проверяем подпись Telegram…");
+    setStatus("Подтверждаем аккаунт Telegram…");
+
     try {
-      const data = await api("/api/auth/telegram-miniapp", {
+      const result = await api("/api/auth/telegram-miniapp", {
         method: "POST",
         body: JSON.stringify({ initData: tg.initData })
       });
-      if (!data.user) throw new Error("telegram_profile_missing");
-      renderUser(data.user);
-      setStatus("Вход через Telegram подтверждён.", "success");
+      if (!result.user) throw new Error("Сервер не вернул профиль Telegram.");
+      renderUser(result.user);
+      setStatus("Вход через Telegram выполнен.", "success");
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
       return true;
     } catch (error) {
-      const message = error.message === "telegram_miniapp_signature_invalid_or_expired"
-        ? "Telegram не подтвердил данные входа. Закрой мини-приложение и открой его заново."
-        : error.message === "origin_check_failed"
-          ? "Домен мини-приложения пока не добавлен в список разрешённых Verify."
-          : "Не удалось выполнить вход через Telegram: " + error.message;
-      setStatus(message, "error");
+      const messages = {
+        telegram_miniapp_signature_invalid_or_expired: "Подпись Telegram устарела. Закрой и заново открой мини-приложение.",
+        origin_check_failed: "Домен мини-приложения не разрешён в Nettle Verify.",
+        admin_identity_link_requires_admin_session: "Для этого Telegram сначала войди в администраторский аккаунт."
+      };
+      setStatus(messages[error.message] || error.message, "error");
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
       return false;
     } finally {
       authBusy = false;
     }
   }
+
+  function openVerify() {
+    const url = "https://www.nettlegroup.space/account.html";
+    setStatus("Открой Nettle Verify и войди через Telegram. После возвращения кабинет обновится автоматически.");
+    if (tg?.openLink) {
+      tg.openLink(url);
+      return;
+    }
+    const tab = window.open(url, "_blank");
+    if (!tab) window.location.assign(url);
+  }
+
   async function linkTelegram() {
-    if (!currentUser) return setStatus("Сначала войди в аккаунт.", "error");
-    if (currentUser.telegramLinked) return;
-    if (tg && tg.initData) {
+    if (!currentUser || currentUser.telegramLinked) return;
+    if (tg?.initData) {
       const button = $("linkTelegram");
-      if (button) button.disabled = true;
-      toast("Проверяем Telegram и связываем его с текущим профилем…");
+      button.disabled = true;
+      toast("Подтверждаем Telegram…");
       try {
-        const data = await api("/api/auth/telegram-miniapp", {
+        const result = await api("/api/auth/telegram-miniapp", {
           method: "POST",
           body: JSON.stringify({ initData: tg.initData })
         });
-        if (!data.user) throw new Error("telegram_profile_missing");
-        renderUser(data.user);
-        toast("Telegram успешно привязан к текущему аккаунту.");
+        if (!result.user) throw new Error("Сервер не вернул профиль Telegram.");
+        renderUser(result.user);
+        toast("Telegram привязан к текущему аккаунту.");
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
       } catch (error) {
         const messages = {
           telegram_already_linked: "Этот Telegram уже привязан к другому аккаунту.",
-          admin_identity_link_requires_admin_session: "Чтобы связать администраторский Telegram, сначала войди через него.",
-          telegram_miniapp_signature_invalid_or_expired: "Подпись Telegram устарела. Закрой и заново открой мини-приложение."
+          admin_identity_link_requires_admin_session: "Сначала войди через администраторский Telegram.",
+          telegram_miniapp_signature_invalid_or_expired: "Подпись Telegram устарела. Открой мини-приложение заново."
         };
-        toast(messages[error.message] || "Не удалось привязать Telegram: " + error.message);
-        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+        toast(messages[error.message] || error.message);
       } finally {
-        if (button) button.disabled = !!(currentUser && currentUser.telegramLinked);
+        if (button) button.disabled = !!currentUser?.telegramLinked;
       }
       return;
     }
-    const url = "https://www.nettlegroup.space/account.html";
-    toast("Откроется Nettle Verify. В разделе «Способы входа» привяжи Telegram к этому аккаунту.");
-    if (tg && tg.openLink) tg.openLink(url);
-    else window.open(url, "_blank", "noopener");
+    openVerify();
   }
+
   function handleOAuthReturn() {
     const query = new URLSearchParams(location.search);
     const success = query.get("google");
     const error = query.get("google_error");
-    if (success || error) {
+    oauthReturned = !!(success || error);
+
+    if (oauthReturned) {
       let expected = "";
       try { expected = sessionStorage.getItem("nettlevpn_oauth_state") || ""; } catch (_) {}
       const returned = query.get("state") || "";
+
       if (expected && returned !== expected) {
-        setStatus("Не удалось подтвердить возврат после авторизации. Начни вход ещё раз.", "error");
+        setStatus("Не удалось проверить возврат после Google. Начни вход ещё раз.", "error");
       } else if (success === "success") {
-        setStatus("Google подтвердил аккаунт. Обновляем профиль…", "success");
+        setStatus("Google подтвердил аккаунт. Загружаем профиль…", "success");
       } else if (error) {
         const messages = {
           google_not_configured: "Вход через Google пока не настроен в Nettle Verify.",
@@ -217,25 +271,25 @@
           google_code_missing: "Google не вернул код авторизации.",
           google_exchange_failed: "Не удалось завершить обмен кода авторизации.",
           google_token_missing: "Google не вернул токен подтверждения.",
-          google_token_invalid: "Не удалось проверить ответ Google.",
+          google_token_invalid: "Google не подтвердил токен.",
           google_profile_invalid: "Google не подтвердил профиль.",
           google_already_linked: "Этот Google-аккаунт уже привязан к другому профилю.",
           google_login_failed: "Не удалось выполнить вход через Google."
         };
-        setStatus(messages[error] || "Ошибка входа: " + error, "error");
+        setStatus(messages[error] || "Ошибка входа Google: " + error, "error");
       }
       try { sessionStorage.removeItem("nettlevpn_oauth_state"); } catch (_) {}
-      history.replaceState({}, "", location.pathname);
+      history.replaceState({}, "", location.pathname + location.hash);
     }
   }
+
   async function logout() {
     const button = $("logout");
     button.disabled = true;
     try {
       await api("/api/auth/logout", { method: "POST", body: "{}" });
       renderSignedOut();
-      setStatus("Ты вышел из аккаунта.", "success");
-      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+      setStatus("Ты вышел из аккаунта.");
     } catch (error) {
       toast("Не удалось завершить сеанс: " + error.message);
     } finally {
@@ -245,32 +299,33 @@
 
   $("googleLogin").addEventListener("click", startGoogleAuth);
   $("linkGoogle").addEventListener("click", startGoogleAuth);
+  $("verifyTelegram").addEventListener("click", openVerify);
   $("linkTelegram").addEventListener("click", linkTelegram);
-  $("verifyTelegram").addEventListener("click", () => {
-    const url = "https://www.nettlegroup.space/account.html";
-    if (tg && tg.openLink) tg.openLink(url); else window.open(url, "_blank", "noopener");
-  });
+  $("retrySession").addEventListener("click", () => refreshSession(true));
   $("refreshSession").addEventListener("click", () => refreshSession(true));
   $("logout").addEventListener("click", logout);
-  $("manageVerify").addEventListener("click", () => {
-    const url = "https://www.nettlegroup.space/account.html";
-    if (tg && tg.openLink) tg.openLink(url); else window.open(url, "_blank", "noopener");
-  });
+  $("manageVerify").addEventListener("click", openVerify);
 
   if (tg) {
     tg.ready();
     tg.expand();
-    if (tg.setHeaderColor) tg.setHeaderColor("#07110f");
-    if (tg.setBackgroundColor) tg.setBackgroundColor("#07110f");
-    if (tg.enableClosingConfirmation) tg.enableClosingConfirmation();
+    if (tg.setHeaderColor) tg.setHeaderColor("#f6f8f6");
+    if (tg.setBackgroundColor) tg.setBackgroundColor("#f6f8f6");
     if (tg.BackButton) {
       tg.BackButton.show();
-      tg.BackButton.onClick(() => { if (tg.close) tg.close(); else history.back(); });
+      tg.BackButton.onClick(() => {
+        if (tg.close) tg.close();
+        else history.back();
+      });
     }
   }
 
+  window.addEventListener("focus", () => {
+    if (!currentUser && document.visibilityState === "visible") refreshSession();
+  });
+
   handleOAuthReturn();
-  refreshSession().then(async () => {
-    if (!currentUser && tg && tg.initData) await telegramMiniAppLogin();
+  refreshSession().then(authenticated => {
+    if (!authenticated && tg?.initData) telegramMiniAppLogin();
   });
 })();
