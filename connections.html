@@ -24,21 +24,17 @@
       <h1>Мои устройства</h1>
       <p>Управление персональными ключами и доступами.</p>
     </section>
-    <div class="vpn-demo-warning" role="note">
-      <strong>Демонстрационные ключи</strong>
-      <span>Ключи создаются для проверки системы, но не являются настоящими VPN-конфигурациями. Подключение недоступно. Локация: Нидерланды, Амстердам.</span>
-    </div>
     <section class="app-panel" id="connectionsSubscription">
       <span class="status-label">Загружаем подписку…</span>
     </section>
     <section class="app-panel">
       <div class="panel-heading">
         <h2>Добавить устройство</h2>
-        <p>На одной подписке можно создать до четырёх тестовых ключей.</p>
+        <p>На одной подписке можно подключить до четырёх устройств.</p>
       </div>
       <div class="vpn-add-device">
         <input id="connectionDeviceName" type="text" maxlength="80" placeholder="Например, iPhone">
-        <button type="button" class="button button-primary" id="connectionAdd">Создать демо-ключ</button>
+        <button type="button" class="button button-primary" id="connectionAdd">Добавить устройство</button>
       </div>
     </section>
     <section class="app-panel">
@@ -48,6 +44,6 @@
     <div class="store-message" id="connectionsMessage" role="status" aria-live="polite"></div>
     <footer class="app-footer"><span>© 2026 NETTLE GROUP</span><a href="./store.html">Магазин</a></footer>
   </main>
-  <script src="./connections.js?v=1" defer></script>
+  <script src="./connections.js?v=2" defer></script>
 </body>
 </html>
