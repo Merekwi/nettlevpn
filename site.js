@@ -1,5 +1,9 @@
 (() => {
   "use strict";
+  if (location.hostname === "merekwi.github.io" && location.pathname.startsWith("/nettlevpn")) {
+    location.replace("https://vpn.nettlegroup.space/" + location.hash);
+    return;
+  }
   const toggle = document.querySelector(".mobile-menu-toggle");
   const header = document.querySelector(".site-header");
   if (toggle && header) {
