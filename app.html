@@ -49,26 +49,6 @@
         </div>
       </div>
 
-      <section class="app-panel identity-manager">
-        <div class="panel-heading">
-          <h2>Способы входа</h2>
-          <p>Свяжи Google и Telegram с одним профилем. Тогда для входа можно использовать любой из них.</p>
-        </div>
-        <div class="identity-grid">
-          <article class="identity-option">
-            <div class="identity-copy"><strong>Google</strong><small id="googleIdentityMeta">Не привязан</small></div>
-            <span class="identity-badge" id="googleProviderBadge">Не подключён</span>
-            <button class="small-button" type="button" id="linkGoogle">Привязать</button>
-          </article>
-          <article class="identity-option">
-            <div class="identity-copy"><strong>Telegram</strong><small id="telegramIdentityMeta">Не привязан</small></div>
-            <span class="identity-badge" id="telegramProviderBadge">Не подключён</span>
-            <button class="small-button" type="button" id="linkTelegram">Привязать</button>
-          </article>
-        </div>
-        <p class="identity-note" id="identityNotice">Привязка необязательна. Один способ входа можно связать только с одним профилем.</p>
-      </section>
-
       <section class="wallet-panel" id="walletPanel">
         <div class="wallet-main">
           <div class="wallet-copy">
@@ -101,6 +81,26 @@
           <span class="shortcut-arrow">→</span>
         </a>
       </nav>
+      <section class="app-panel identity-manager">
+        <div class="panel-heading">
+          <h2>Способы входа</h2>
+          <p>Свяжи Google и Telegram с одним профилем. Тогда для входа можно использовать любой из них.</p>
+        </div>
+        <div class="identity-grid">
+          <article class="identity-option">
+            <div class="identity-copy"><strong>Google</strong><small id="googleIdentityMeta">Не привязан</small></div>
+            <span class="identity-badge" id="googleProviderBadge">Не подключён</span>
+            <button class="small-button" type="button" id="linkGoogle">Привязать</button>
+          </article>
+          <article class="identity-option">
+            <div class="identity-copy"><strong>Telegram</strong><small id="telegramIdentityMeta">Не привязан</small></div>
+            <span class="identity-badge" id="telegramProviderBadge">Не подключён</span>
+            <button class="small-button" type="button" id="linkTelegram">Привязать</button>
+          </article>
+        </div>
+        <p class="identity-note" id="identityNotice">Привязка необязательна. Один способ входа можно связать только с одним профилем.</p>
+      </section>
+
       <div class="account-actions">
         <button class="button button-secondary" id="refreshSession" type="button">Обновить</button>
         <button class="button button-secondary" id="manageVerify" type="button">Профиль Nettle Verify</button>
