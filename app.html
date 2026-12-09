@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=9">
+  <link rel="stylesheet" href="./styles.css?v=10">
 </head>
 <body class="app-page">
   <main class="app-shell">
@@ -69,48 +69,38 @@
         <p class="identity-note" id="identityNotice">Привязка необязательна. Один способ входа можно связать только с одним профилем.</p>
       </section>
 
-      <section class="app-panel vpn-workspace" id="vpnWorkspace">
-        <div class="panel-heading">
-          <h2>NettleVPN</h2>
-          <p>Подписка, локация и устройства находятся здесь.</p>
-        </div>
-        <div class="vpn-demo-warning" role="note">
-          <strong>Демонстрационный режим</strong>
-          <span>Сейчас доступна только тестовая локация. Ключи ниже являются пустышками: подключиться к VPN с их помощью нельзя. Реальная оплата также пока не проводится.</span>
-        </div>
-        <div class="vpn-location-card">
-          <div class="vpn-country-code">NL</div>
-          <div class="vpn-location-copy">
-            <strong>Нидерланды</strong>
-            <span>Амстердам · единственная доступная локация</span>
+      <section class="wallet-panel" id="walletPanel">
+        <div class="wallet-main">
+          <div class="wallet-copy">
+            <span class="wallet-label">Баланс</span>
+            <strong id="walletBalance">— ₽</strong>
+            <small id="walletMode">Демо-режим · реальные платежи пока не подключены</small>
           </div>
-          <span class="vpn-state-pill">Демо</span>
+          <button type="button" class="wallet-topup-button" id="walletTopupOpen" aria-label="Пополнить баланс" title="Пополнить баланс">＋</button>
         </div>
-        <div class="vpn-subscription-state" id="vpnSubscriptionState">
-          <span class="status-label">Загрузка подписки…</span>
-        </div>
-        <div class="vpn-plan-row">
-          <div>
-            <strong>Personal</strong>
-            <p>149 ₽ / 30 дней · до 4 устройств</p>
+        <div class="wallet-topup-form" id="walletTopupForm" hidden>
+          <label for="walletTopupAmount">Сумма пополнения, ₽</label>
+          <input id="walletTopupAmount" type="number" min="100" max="50000" step="1" value="500">
+          <p>Демо-заявка без списания денег. Баланс изменится после подтверждения администратором.</p>
+          <div class="wallet-form-actions">
+            <button type="button" class="button button-primary" id="walletTopupCreate">Создать заявку</button>
+            <button type="button" class="button button-secondary" id="walletTopupCancel">Отмена</button>
           </div>
-          <button type="button" class="button button-primary" id="buyDemoSubscription">Оформить демо-подписку</button>
         </div>
-        <p class="vpn-muted" id="vpnPurchaseNotice">Никаких списаний не будет. Заявка попадёт администратору на подтверждение.</p>
-        <div class="vpn-orders-block">
-          <div class="vpn-subheading"><strong>Мои заказы</strong><span id="vpnOrderCount">—</span></div>
-          <div id="vpnOrders" class="vpn-list"><p class="vpn-muted">Загружаем заказы…</p></div>
-        </div>
-        <div class="vpn-devices-block" id="vpnDevicesPanel" hidden>
-          <div class="vpn-subheading"><strong>Мои устройства</strong><span id="vpnDeviceCount">0 / 4</span></div>
-          <div class="vpn-add-device">
-            <input id="vpnDeviceName" type="text" maxlength="80" placeholder="Например, iPhone">
-            <button type="button" class="button button-secondary" id="addVpnDevice">Добавить устройство</button>
-          </div>
-          <div id="vpnDevices" class="vpn-list"><p class="vpn-muted">Пока нет устройств.</p></div>
-        </div>
-        <div class="vpn-feedback" id="vpnFeedback" role="status" aria-live="polite"></div>
+        <div class="wallet-topup-status" id="walletTopupStatus" role="status" aria-live="polite"></div>
+        <div class="wallet-pending-list" id="walletPendingTopups"></div>
       </section>
+
+      <nav class="app-shortcuts" aria-label="Разделы NettleVPN">
+        <a href="./store.html">
+          <span><strong>Магазин</strong><small>Тарифы и покупка подписки</small></span>
+          <span class="shortcut-arrow">→</span>
+        </a>
+        <a href="./connections.html">
+          <span><strong>Мои устройства</strong><small>Демо-ключи и управление доступом</small></span>
+          <span class="shortcut-arrow">→</span>
+        </a>
+      </nav>
       <div class="account-actions">
         <button class="button button-secondary" id="refreshSession" type="button">Обновить</button>
         <button class="button button-secondary" id="manageVerify" type="button">Профиль Nettle Verify</button>
@@ -126,6 +116,6 @@
     </footer>
   </main>
   <script src="./app.js?v=8" defer></script>
-  <script src="./vpn.js?v=1" defer></script>
+  <script src="./wallet.js?v=1" defer></script>
 </body>
 </html>
