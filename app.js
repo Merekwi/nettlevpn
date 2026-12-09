@@ -13,6 +13,7 @@
     return;
   }
   let currentUser = null;
+  let sessionCheckFinished = false;
   let authBusy = false;
   let oauthReturned = false;
 
@@ -340,7 +341,7 @@
     } catch (error) {
       console.warn("Telegram Mini App initialization failed:", error);
     }
-    if (!currentUser && tg.initData) telegramMiniAppLogin();
+    if (sessionCheckFinished && !currentUser && tg.initData) telegramMiniAppLogin();
   }
 
   function loadTelegramSDK() {
@@ -366,6 +367,9 @@
   });
 
   handleOAuthReturn();
-  refreshSession();
+  refreshSession().then(authenticated => {
+    sessionCheckFinished = true;
+    if (!authenticated && tg?.initData) telegramMiniAppLogin();
+  });
   loadTelegramSDK();
 })();
