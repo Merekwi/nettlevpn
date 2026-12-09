@@ -40,6 +40,8 @@
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
 
     let response;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
     try {
       response = await fetch(API + path, {
         method: options.method || "GET",
@@ -47,12 +49,18 @@
         mode: "cors",
         cache: "no-store",
         headers,
-        body: options.body
+        body: options.body,
+        signal: controller.signal
       });
     } catch (error) {
+      if (error && error.name === "AbortError") {
+        throw new Error("Nettle Verify не ответил за 10 секунд. Проверь соединение и нажми «Проверить ещё раз».");
+      }
       const networkError = new Error("Не удалось соединиться с Nettle Verify. Проверь интернет и попробуй ещё раз.");
       networkError.cause = error;
       throw networkError;
+    } finally {
+      window.clearTimeout(timeoutId);
     }
 
     let data = {};
@@ -330,6 +338,9 @@
 
   window.addEventListener("focus", () => {
     if (!currentUser && document.visibilityState === "visible") refreshSession();
+  });
+  window.addEventListener("pageshow", () => {
+    if (!currentUser) refreshSession();
   });
 
   handleOAuthReturn();
