@@ -56,7 +56,7 @@
       });
     } catch (error) {
       if (error && error.name === "AbortError") {
-        throw new Error("Nettle Verify не ответил за 10 секунд. Проверь соединение и нажми «Проверить ещё раз».");
+        throw new Error("Nettle Verify не ответил за 7 секунд. Проверь соединение и нажми «Проверить ещё раз».");
       }
       const networkError = new Error("Не удалось соединиться с Nettle Verify. Проверь интернет и попробуй ещё раз.");
       networkError.cause = error;
