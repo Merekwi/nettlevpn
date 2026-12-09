@@ -41,7 +41,7 @@
       link.href = "./store.html";
       sub.append(link);
     }
-    $("connectionAdd").disabled = !data.subscription || data.connectable !== false;
+    $("connectionAdd").disabled = !data.subscription;
     const list = $("connectionsList");
     list.replaceChildren();
     const devices = data.devices || [];
@@ -56,11 +56,8 @@
       const main = add("div", "connection-main");
       main.append(add("strong", "", device.device_name));
       const state = device.access_status || device.status;
-      main.append(add("small", "", (device.country_name || "Нидерланды") + " · " + (device.city || "Амстердам") + " · " + ({
-        active: "Демо-ключ активен",
-        revoked: "Отключено",
-        subscription_expired: "Подписка закончилась"
-      })[state] || "Недоступно"));
+      const stateText = ({ active: "Демо-ключ активен", revoked: "Отключено", subscription_expired: "Подписка закончилась" })[state] || "Недоступно";
+      main.append(add("small", "", (device.country_name || "Нидерланды") + " · " + (device.city || "Амстердам") + " · " + stateText));
       if (device.device_key && state === "active") {
         main.append(add("small", "", "Демонстрационный ключ:"));
         main.append(add("code", "connection-key", device.device_key));
