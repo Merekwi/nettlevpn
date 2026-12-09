@@ -105,7 +105,7 @@
   function renderDevices(devices, limit) {
     const root = $("vpnDevices");
     root.replaceChildren();
-    const activeCount = devices.filter(device => device.access_status === "active" || device.status === "active").length;
+    const activeCount = devices.filter(device => (device.access_status || device.status) === "active").length;
     $("vpnDeviceCount").textContent = activeCount + " / " + limit;
     if (!devices.length) {
       root.append(create("p", "vpn-muted", "Устройств пока нет. Добавь первое после активации подписки."));
