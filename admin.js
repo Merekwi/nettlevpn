@@ -1,5 +1,10 @@
 (() => {
   "use strict";
+  const isGithubPagesProject = location.hostname === "merekwi.github.io" && location.pathname.startsWith("/nettlevpn");
+  if (isGithubPagesProject) {
+    location.replace("https://vpn.nettlegroup.space/admin.html" + location.search + location.hash);
+    return;
+  }
   const API = "https://api.nettlegroup.space";
   const $ = id => document.getElementById(id);
   const number = value => new Intl.NumberFormat("ru-RU").format(Number(value || 0));
