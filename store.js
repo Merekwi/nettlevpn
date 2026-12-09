@@ -39,7 +39,7 @@
       root.append(empty);
       return;
     }
-    const location = (productsData.locations || []).find(item => item.slug === "nl-amsterdam");
+    const locationInfo = (productsData.locations || []).find(item => item.slug === "nl-amsterdam");
     products.forEach(product => {
       const card = document.createElement("article");
       card.className = "store-product";
@@ -56,7 +56,7 @@
       [
         (Number(product.duration_days) || 30) + " дней",
         "до 4 устройств",
-        location ? location.country_name + " · " + location.city : "Нидерланды · Амстердам",
+        locationInfo ? locationInfo.country_name + " · " + locationInfo.city : "Нидерланды · Амстердам",
         "Демо-доступ"
       ].forEach(value => {
         const feature = document.createElement("span");
@@ -78,7 +78,7 @@
       button.type = "button";
       button.className = "button button-primary";
       button.textContent = authenticated ? "Купить за баланс" : "Войти для покупки";
-      button.addEventListener("click", () => authenticated ? purchase(product, button) : location.assign("./app.html"));
+      button.addEventListener("click", () => authenticated ? purchase(product, button) : window.location.assign("./app.html"));
       buy.append(price, button);
       card.append(info, buy);
       root.append(card);
