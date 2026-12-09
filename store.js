@@ -57,7 +57,7 @@
         (Number(product.duration_days) || 30) + " дней",
         "до 4 устройств",
         locationInfo ? locationInfo.country_name + " · " + locationInfo.city : "Нидерланды · Амстердам",
-        "Демо-доступ"
+        "VLESS для Happ"
       ].forEach(value => {
         const feature = document.createElement("span");
         feature.className = "store-feature";
@@ -77,7 +77,9 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "button button-primary";
-      button.textContent = authenticated ? "Купить за баланс" : "Войти для покупки";
+      const available = !!productsData.purchaseEnabled;
+      button.disabled = authenticated && !available;
+      button.textContent = !authenticated ? "Войти для покупки" : available ? "Купить за баланс" : "Сервер не подключён";
       button.addEventListener("click", () => authenticated ? purchase(product, button) : window.location.assign("./app.html"));
       buy.append(price, button);
       card.append(info, buy);
@@ -101,17 +103,19 @@
         body: JSON.stringify({ serviceId: Number(product.id) })
       });
       $("storeBalance").textContent = "Баланс: " + rubles(result.balanceKopecks) + " ₽";
-      message("Подписка " + product.title + " успешно оформлена до " + new Date(result.purchase.grant.expires_at).toLocaleDateString("ru-RU") + ". Это демо-подписка, VPN пока не подключается.");
+      message("Подписка " + product.title + " активна до " + new Date(result.purchase.grant.expires_at).toLocaleDateString("ru-RU") + ". VLESS-ключ уже доступен в личном кабинете для импорта в Happ.");
       const link = document.createElement("a");
-      link.href = "./connections.html";
-      link.textContent = "Перейти к устройствам";
+      link.href = "./app.html#vpnConfigPanel";
+      link.textContent = "Открыть ключ в кабинете";
       const wrapper = $("storeMessage");
       wrapper.append(document.createTextNode(" "), link);
     } catch (error) {
       const errors = {
         insufficient_balance: "Недостаточно средств на балансе. Пополни его в личном кабинете.",
         permanent_subscription_already_active: "У тебя уже есть бессрочная активная подписка.",
-        product_not_found: "Товар больше недоступен."
+        product_not_found: "Товар больше недоступен.",
+        vpn_provider_not_configured: "VPN-сервер ещё не подключён. Покупка временно недоступна.",
+        vpn_location_not_ready: "Локация пока не готова к подключениям."
       };
       message(errors[error.message] || error.message, true);
       if (error.message === "insufficient_balance") {
@@ -135,6 +139,9 @@
       if (authenticated) await loadBalance();
       else $("storeBalance").textContent = "Войди для просмотра баланса";
       render(catalog);
+      if (!catalog.purchaseEnabled) {
+        message("Сервер Marzban ещё не подключён администратором. Покупка станет доступна после проверки VPN-сервера.", true);
+      }
     } catch (error) {
       message("Не удалось загрузить магазин: " + error.message, true);
     }
