@@ -1,16 +1,16 @@
 {
-  "id": "/app.html",
+  "id": "./app.html",
   "name": "NettleVPN",
   "short_name": "NettleVPN",
   "description": "Личный кабинет NettleVPN",
   "lang": "ru",
-  "start_url": "/app.html",
-  "scope": "/",
+  "start_url": "./app.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#07110f",
-  "theme_color": "#07110f",
+  "background_color": "#f6f8f6",
+  "theme_color": "#f6f8f6",
   "icons": [
-    { "src": "/nettle-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "./nettle-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
