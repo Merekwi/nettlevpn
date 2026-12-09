@@ -1,5 +1,5 @@
-const CACHE = "nettlevpn-shell-v1";
-const CORE = ["/", "/index.html", "/app.html", "/styles.css", "/site.js", "/app.js", "/nettle-mark.svg", "/manifest.webmanifest"];
+const CACHE = "nettlevpn-shell-v2";
+const CORE = ["/", "/index.html", "/app.html", "/admin.html", "/styles.css", "/site.js", "/app.js", "/admin.js", "/nettle-mark.svg", "/manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
