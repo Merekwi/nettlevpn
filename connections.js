@@ -41,7 +41,10 @@
       link.href = "./store.html";
       sub.append(link);
     }
-    $("connectionAdd").disabled = !data.subscription;
+    $("connectionAdd").disabled = !data.subscription || !data.connectable;
+    if (data.subscription && !data.connectable) {
+      message("VPN-сервер ещё не подключён администратором. Создание конфигураций пока закрыто.", true);
+    }
     const list = $("connectionsList");
     list.replaceChildren();
     const devices = data.devices || [];
@@ -117,7 +120,7 @@
         device_limit_reached: "Лимит в четыре устройства уже достигнут."
       };
       message(map[error.message] || error.message, true);
-    } finally { busy = false; if (dashboard?.subscription) $("connectionAdd").disabled = false; }
+    } finally { busy = false; if (dashboard) $("connectionAdd").disabled = !dashboard.subscription || !dashboard.connectable; }
   }
   async function revokeDevice(id) {
     try {
