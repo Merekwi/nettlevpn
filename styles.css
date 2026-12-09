@@ -250,3 +250,62 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   .vpn-item { flex-direction: column; }
   .vpn-item-actions { justify-content: flex-start; }
 }
+
+
+/* Compact balance-first account layout */
+.wallet-panel { margin: 0 0 13px; padding: 21px 23px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.wallet-main { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.wallet-copy { display: grid; gap: 4px; }
+.wallet-label { color: var(--muted); font-size: 11px; font-weight: 700; }
+.wallet-copy strong { font-size: 31px; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.wallet-copy small { color: var(--muted-light); font-size: 9px; line-height: 1.5; }
+.wallet-topup-button { width: 44px; height: 44px; display: grid; place-items: center; flex: 0 0 auto; border: 0; border-radius: 50%; color: #fff; background: var(--green); font-size: 27px; font-weight: 400; line-height: 1; cursor: pointer; transition: background .16s ease, transform .16s ease; }
+.wallet-topup-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+.wallet-topup-form { max-width: 420px; margin-top: 18px; padding-top: 17px; border-top: 1px solid var(--line); }
+.wallet-topup-form label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 10px; font-weight: 700; }
+.wallet-topup-form input { width: 100%; min-height: 43px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: #fff; font-size: 13px; }
+.wallet-topup-form p { margin: 8px 0 12px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.wallet-form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.wallet-topup-status { margin-top: 9px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.wallet-topup-status.error { color: #a43737; }
+.wallet-pending-list { display: grid; gap: 5px; margin-top: 7px; }
+.wallet-pending-item { color: var(--muted); font-size: 9px; line-height: 1.5; }
+.app-shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 13px; }
+.app-shortcuts a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; transition: border-color .16s ease, background .16s ease; }
+.app-shortcuts a:hover { border-color: #b9cbbf; background: #fbfdfb; }
+.app-shortcuts a > span:first-child { display: grid; gap: 4px; }
+.app-shortcuts strong { font-size: 11px; }
+.app-shortcuts small { color: var(--muted); font-size: 9px; line-height: 1.5; }
+.shortcut-arrow { color: var(--green); font-size: 17px; }
+.store-shell { width: min(880px,calc(100% - 40px)); min-height: 100vh; margin: 0 auto; display: flex; flex-direction: column; }
+.store-toolbar { display: flex; align-items: center; gap: 13px; color: var(--muted); font-size: 10px; }
+.store-balance { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+.store-product { display: grid; grid-template-columns: 1fr auto; gap: 25px; padding: 25px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.store-product h2 { margin: 9px 0 7px; font-size: 23px; letter-spacing: -.05em; }
+.store-product p { max-width: 490px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.store-product-features { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+.store-feature { padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); font-size: 9px; }
+.store-buy { min-width: 175px; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 15px; }
+.store-price { font-size: 30px; font-weight: 800; letter-spacing: -.06em; }
+.store-price small { color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: 0; }
+.store-buy .button { width: 100%; }
+.store-note { margin: 13px 0 0; color: var(--muted-light); font-size: 10px; line-height: 1.7; }
+.store-message { min-height: 20px; margin-top: 13px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.store-message.error { color: #a43737; }
+.store-message a { color: var(--green); font-weight: 700; text-decoration: underline; }
+.store-login { margin-top: 18px; }
+.connections-list { display: grid; gap: 10px; }
+.connection-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; padding: 15px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.connection-main { min-width: 0; flex: 1; display: grid; gap: 5px; }
+.connection-main strong { font-size: 12px; }
+.connection-main small { color: var(--muted); font-size: 10px; line-height: 1.5; }
+.connection-key { display: block; margin-top: 4px; padding: 9px; border-radius: 7px; color: #46564b; background: #f2f5f2; font-family: ui-monospace,SFMono-Regular,Consolas,monospace; font-size: 9px; overflow-wrap: anywhere; }
+.connection-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width:560px) {
+  .wallet-panel { padding: 18px; }
+  .app-shortcuts { grid-template-columns: 1fr; }
+  .store-product { grid-template-columns: 1fr; padding: 19px; }
+  .store-buy { align-items: stretch; }
+  .store-price { text-align: left; }
+  .connection-item { flex-direction: column; }
+}
