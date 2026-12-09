@@ -37,8 +37,11 @@ jobs:
           test -s app.js
           test -s site.js
           test -s nettle-mark.svg
-          grep -q 'href="/styles.css"' index.html
-          grep -q 'src="/app.js"' app.html
-          grep -q 'src="/admin.js"' admin.html
+          grep -q 'href="./styles.css' index.html
+          grep -q 'href="./styles.css' app.html
+          grep -q 'src="./app.js' app.html
+          grep -q 'src="./admin.js' admin.html
           grep -q 'id="linkTelegram"' app.html
           grep -q 'id="adminAccess"' app.html
+          grep -q 'start_url": "./app.html"' manifest.webmanifest
+          grep -q 'new URL(path, ROOT)' sw.js
