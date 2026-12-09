@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./styles.css?v=10">
 </head>
 <body class="admin-page">
   <main class="admin-shell">
@@ -76,16 +76,16 @@
       </section>
       <section class="app-panel admin-vpn-panel">
         <div class="admin-table-heading">
-          <div><h2>Заказы и подписки</h2><p>Заявки на демо-активацию. Деньги не списываются.</p></div>
+          <div><h2>Пополнения баланса</h2><p>Демо-заявки без реального платежа. Подтверждение зачисляет сумму в кошелёк.</p></div>
           <button type="button" class="button button-secondary" id="refreshVpnAdmin">Обновить</button>
         </div>
         <div class="admin-table-wrap">
           <table class="admin-table">
-            <thead><tr><th>Заказ</th><th>Пользователь</th><th>Тариф</th><th>Сумма</th><th>Статус</th><th>Действие</th></tr></thead>
-            <tbody id="vpnTicketsTable"><tr><td colspan="6" class="admin-empty">Загружаем…</td></tr></tbody>
+            <thead><tr><th>Заявка</th><th>Пользователь</th><th>Сумма</th><th>Статус</th><th>Создана</th><th>Действие</th></tr></thead>
+            <tbody id="walletTopupsTable"><tr><td colspan="6" class="admin-empty">Загружаем…</td></tr></tbody>
           </table>
         </div>
-        <p class="admin-message" id="vpnTicketsMessage" role="status"></p>
+        <p class="admin-message" id="walletTopupsMessage" role="status"></p>
       </section>
 
       <section class="app-panel admin-vpn-panel">
