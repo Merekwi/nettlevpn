@@ -98,10 +98,10 @@
       cell(row, device.device_name);
       cell(row, userLabel(device));
       cell(row, (device.country_name || "Нидерланды") + " · " + (device.city || "Амстердам"));
-      cell(row, status(device.status));
+      cell(row, status(device.effective_status || device.status));
       cell(row, date(device.created_at));
       const action = document.createElement("td");
-      if (device.status === "active") {
+      if ((device.effective_status || device.status) === "active") {
         const revoke = document.createElement("button");
         revoke.type = "button"; revoke.className = "vpn-mini-button danger";
         revoke.textContent = "Отключить";
@@ -111,6 +111,46 @@
       row.append(action);
       body.append(row);
     });
+  }
+
+  function renderGrants(grants) {
+    const body = $("vpnAdminGrantsTable");
+    body.replaceChildren();
+    if (!grants.length) {
+      const row = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 6; td.className = "admin-empty"; td.textContent = "Подписок пока нет.";
+      row.append(td); body.append(row); return;
+    }
+    grants.forEach(grant => {
+      const row = document.createElement("tr");
+      cell(row, grant.display_name || grant.email || grant.telegram_username && ("@" + grant.telegram_username) || ("Nettle ID " + grant.user_id));
+      cell(row, grant.service_title || "Personal");
+      cell(row, date(grant.starts_at));
+      cell(row, date(grant.expires_at));
+      cell(row, status(grant.effective_status || grant.status));
+      const action = document.createElement("td");
+      if ((grant.effective_status || grant.status) === "active") {
+        const revoke = document.createElement("button");
+        revoke.type = "button"; revoke.className = "vpn-mini-button danger";
+        revoke.textContent = "Отозвать";
+        revoke.addEventListener("click", () => revokeGrant(grant.id));
+        action.append(revoke);
+      } else action.textContent = "—";
+      row.append(action);
+      body.append(row);
+    });
+  }
+
+  async function revokeGrant(grantId) {
+    if (!window.confirm("Отозвать подписку? Все её демо-ключи также будут отключены.")) return;
+    try {
+      await api("/api/admin/grants/revoke", {
+        method: "POST", body: JSON.stringify({ grantId: Number(grantId) })
+      });
+      message("vpnAdminGrantsMessage", "Подписка и связанные демо-ключи отозваны.");
+      await load();
+    } catch (error) { message("vpnAdminGrantsMessage", error.message, true); }
   }
 
   async function decideTicket(ticketId, decision) {
@@ -140,16 +180,20 @@
     message("vpnTicketsMessage", "Обновляем заявки…");
     message("vpnAdminDevicesMessage", "Обновляем устройства…");
     try {
-      const [tickets, devices] = await Promise.all([
+      const [tickets, grants, devices] = await Promise.all([
         api("/api/tickets"),
+        api("/api/admin/grants"),
         api("/api/admin/vpn/devices")
       ]);
       renderTickets(tickets.tickets || []);
+      renderGrants(grants.grants || []);
       renderDevices(devices.devices || []);
       message("vpnTicketsMessage", "");
+      message("vpnAdminGrantsMessage", "");
       message("vpnAdminDevicesMessage", "");
     } catch (error) {
       message("vpnTicketsMessage", error.message, true);
+      message("vpnAdminGrantsMessage", error.message, true);
       message("vpnAdminDevicesMessage", error.message, true);
     }
   }
