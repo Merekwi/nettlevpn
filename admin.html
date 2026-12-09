@@ -28,7 +28,7 @@
       <section class="app-intro">
         <div class="eyebrow">NETTLEVPN / АДМИНИСТРИРОВАНИЕ</div>
         <h1>Панель управления</h1>
-        <p>Аккаунты и способы входа Nettle Verify.</p>
+        <p>Управление сервером, тарифами, доступами и аккаунтами.</p>
         <span class="app-status" id="adminConnection">Проверяем API</span>
       </section>
 
@@ -43,9 +43,8 @@
       <section class="admin-grid">
         <article class="app-panel">
           <h2>Состояние сервиса</h2>
-          <span class="status-label" id="infraTitle">Инфраструктура ещё не подключена</span>
-          <p id="infraMessage">VPN-серверы и выдача подключений ещё не настроены.</p>
-          <span class="status-label">VPN-инфраструктура не запущена</span>
+          <span class="status-label" id="infraTitle">VPN-сервер не подключён</span>
+          <p id="infraMessage">Подключи Marzban, чтобы включить реальные VLESS-конфигурации.</p>
           <p id="overviewMessage" class="admin-message" role="status"></p>
         </article>
         <article class="app-panel">
@@ -54,6 +53,37 @@
           <p id="adminIdentity">—</p>
           <button type="button" class="button button-secondary" id="refreshAdmin">Обновить данные</button>
         </article>
+      </section>
+
+      <section class="app-panel admin-vpn-panel">
+        <div class="admin-table-heading">
+          <div>
+            <h2>VPN-сервер</h2>
+            <p>Подключение Marzban. После проверки API будет создавать реальные VLESS-ключи для Happ.</p>
+          </div>
+          <span class="status-label" id="vpnPanelStatus">Не подключён</span>
+        </div>
+        <form id="vpnPanelForm">
+          <div class="vpn-provider-form">
+            <label>Адрес панели Marzban
+              <input id="vpnPanelUrl" type="url" required placeholder="https://panel.example.com" autocomplete="url">
+            </label>
+            <label>Имя администратора панели
+              <input id="vpnPanelUsername" type="text" required maxlength="100" autocomplete="username">
+            </label>
+            <label>Пароль панели
+              <input id="vpnPanelPassword" type="password" maxlength="512" autocomplete="new-password" placeholder="Введи пароль панели">
+            </label>
+            <label>Тег VLESS inbound
+              <input id="vpnPanelInbound" type="text" required maxlength="160" placeholder="VLESS TCP REALITY">
+            </label>
+          </div>
+          <p class="admin-form-hint">Нужен Marzban с включённым VLESS inbound. Пароль шифруется на сервере и не возвращается в браузер. При повторном сохранении для того же адреса и логина поле пароля можно оставить пустым.</p>
+          <div class="admin-form-actions">
+            <button type="submit" class="button button-primary" id="vpnPanelSave">Проверить и подключить</button>
+          </div>
+        </form>
+        <p class="admin-message" id="vpnPanelMessage" role="status" aria-live="polite"></p>
       </section>
 
       <section class="app-panel">
@@ -76,7 +106,7 @@
       </section>
       <section class="app-panel admin-vpn-panel">
         <div class="admin-table-heading">
-          <div><h2>Пополнения баланса</h2><p>Демо-заявки без реального платежа. Подтверждение зачисляет сумму в кошелёк.</p></div>
+          <div><h2>Пополнения баланса</h2><p>Заявки на пополнение. Зачисляй сумму только после проверки поступления денег.</p></div>
           <button type="button" class="button button-secondary" id="refreshVpnAdmin">Обновить</button>
         </div>
         <div class="admin-table-wrap">
@@ -103,7 +133,7 @@
 
       <section class="app-panel admin-vpn-panel">
         <div class="admin-table-heading">
-          <div><h2>VPN-устройства</h2><p>Демонстрационные ключи и их состояние. Настоящих подключений пока нет.</p></div>
+          <div><h2>VPN-устройства</h2><p>Выданные VLESS-конфигурации и состояние подключений пользователей.</p></div>
           <span class="status-label" id="vpnDeviceAdminCount">—</span>
         </div>
         <div class="admin-table-wrap">
@@ -119,6 +149,6 @@
     <footer class="app-footer"><span>© 2026 NETTLE GROUP</span><span>Доступ проверяется сервером Nettle Verify</span></footer>
   </main>
   <script src="./admin.js?v=6" defer></script>
-  <script src="./admin-vpn.js?v=2" defer></script>
+  <script src="./admin-vpn.js?v=3" defer></script>
 </body>
 </html>
