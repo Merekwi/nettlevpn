@@ -70,10 +70,28 @@
     return item;
   }
 
-  function quoteKopecks() {
+  function quoteDetails() {
+    const options = state.catalog?.subscriptionOptions || {};
     const base = Number(state.product?.price_kopecks || 0);
-    const baseDevices = Number(state.catalog?.subscriptionOptions?.baseDevices || 4);
-    return Math.round(base * state.deviceCount * state.months / baseDevices);
+    const fixed = options.deviceCoefficients || { 1: 0.60, 2: 0.78, 3: 0.92, 4: 1.00 };
+    const extra = Number(options.extraDeviceCoefficient || 0.18);
+    const terms = options.termCoefficients || { 1: 1, 3: 0.92, 6: 0.85, 12: 0.75 };
+    const coefficient = state.deviceCount <= 4
+      ? Number(fixed[state.deviceCount] || 1)
+      : 1 + (state.deviceCount - 4) * extra;
+    const monthly = Math.round(base * coefficient / 100) * 100;
+    const termCoefficient = Number(terms[state.months] || 1);
+    const total = Math.round(monthly * state.months * termCoefficient / 100) * 100;
+    return {
+      total,
+      monthly,
+      termCoefficient,
+      deviceCoefficient: coefficient,
+      discountPercent: Math.round((1 - (monthly / base) * termCoefficient) * 1000) / 10
+    };
+  }
+  function quoteKopecks() {
+    return quoteDetails().total;
   }
 
   function renderProduct() {
@@ -97,7 +115,7 @@
     [
       "Нидерланды · Амстердам",
       "VLESS для Happ",
-      "Отдельный ключ на каждое место"
+      "Одна ссылка подписки для всех устройств"
     ].forEach(value => features.append(make("span", "store-feature", value)));
     info.append(features);
 
@@ -105,7 +123,7 @@
     const grid = make("div", "store-config-grid");
 
     const deviceField = make("label", "store-config-field");
-    deviceField.append(make("span", "", "Количество устройств"));
+    deviceField.append(make("span", "", "Устройств в подписке"));
     const deviceSelect = make("select", "");
     deviceSelect.id = "storeDeviceCount";
     const deviceOptions = state.catalog?.subscriptionOptions?.deviceOptions || [1, 2, 3, 4];
@@ -144,7 +162,7 @@
     totalLabel.append(make("small", "", "Стоимость подписки"));
     const amount = make("strong", "", rubles(quoteKopecks()));
     amount.id = "storeQuote";
-    totalLabel.append(amount);
+    totalLabel.append(amount, make("small", "store-config-monthly", rubles(quoteDetails().monthly) + " в месяц без скидки за срок"));
     total.append(totalLabel, make("small", "", "итог за выбранный срок"));
 
     const baseDevices = Number(state.catalog?.subscriptionOptions?.baseDevices || 4);
@@ -180,7 +198,7 @@
     const root = $("checkoutSummary");
     root.replaceChildren();
     addSummaryItem(root, "Тариф", state.product.title || "Personal");
-    addSummaryItem(root, "Устройства", String(state.deviceCount));
+    addSummaryItem(root, "Устройства", String(state.deviceCount) + " · один общий ключ");
     addSummaryItem(root, "Срок", monthLabel(state.months));
     $("checkoutTotal").textContent = rubles(quoteKopecks());
     updatePayAvailability();
@@ -279,12 +297,23 @@
     const notice = make("div", "checkout-success");
     notice.append(
       make("strong", "", "Подписка активирована."),
-      make("p", "", "Выдано отдельных ключей: " + (result.config?.devices?.length || state.deviceCount) +
-        ". Срок действия до " + new Date(result.purchase.grant.expires_at).toLocaleDateString("ru-RU") + ".")
+      make("p", "", "Создана одна общая ссылка для " + state.deviceCount +
+        " устройств. Happ будет регистрировать каждое устройство автоматически. Действует до " +
+        new Date(result.purchase.grant.expires_at).toLocaleDateString("ru-RU") + ".")
     );
-    const link = make("a", "", "Открыть VPN-ключи");
+    const link = make("a", "", "Открыть подписку и устройства");
     link.href = "./connections.html";
-    notice.append(link);
+    const copy = make("button", "vpn-mini-button", "Копировать ссылку подписки");
+    copy.type = "button";
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(result.config.subscriptionUrl);
+        copy.textContent = "Ссылка скопирована";
+      } catch (_) {
+        copy.textContent = "Не удалось скопировать";
+      }
+    });
+    notice.append(link, document.createTextNode(" "), copy);
     $("checkoutStatus").replaceChildren(notice);
     $("checkoutStatus").classList.remove("error");
   }
