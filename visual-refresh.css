@@ -189,3 +189,7 @@ input::placeholder,textarea::placeholder{color:#a0aaa3}
 @media(prefers-reduced-motion:reduce){
   .hero-visual-front,.hero-orbit.inner{animation:none}
 }
+
+.motion-reveal{opacity:0;translate:0 15px;transition:opacity .55s cubic-bezier(.2,.7,.25,1) var(--motion-delay,0ms),translate .55s cubic-bezier(.2,.7,.25,1) var(--motion-delay,0ms);will-change:opacity,translate}
+.motion-reveal.motion-visible{opacity:1;translate:0 0}
+@media(prefers-reduced-motion:reduce){.motion-reveal{opacity:1;translate:none;transition:none;will-change:auto}}
