@@ -188,3 +188,5 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @keyframes mini-indicator{from{width:0;opacity:0}to{width:13px;opacity:1}}
 @media(min-width:760px){.mini-tabs{bottom:18px}}
 @media(prefers-reduced-motion:reduce){.mini-tabs{animation:none}.mini-tabs button svg,.mini-tabs button,.mini-round-action{transition:none}}
+
+.mini-message.assistant{background:#f2f6ff;border-color:#dbe4fa}
