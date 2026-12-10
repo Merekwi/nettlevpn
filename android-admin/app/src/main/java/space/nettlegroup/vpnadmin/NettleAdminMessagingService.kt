@@ -42,15 +42,9 @@ class NettleAdminMessagingService : FirebaseMessagingService() {
     companion object {
         const val CHANNEL_ID = "support_messages"
 
-        fun showSupportNotification(
-            context: Context,
-            ticketId: String?,
-            ticketCode: String?,
-            title: String?,
-            body: String?
-        ) {
-            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        fun ensureSupportChannel(context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 val channel = NotificationChannel(
                     CHANNEL_ID,
                     "Сообщения поддержки",
@@ -58,9 +52,21 @@ class NettleAdminMessagingService : FirebaseMessagingService() {
                 ).apply {
                     description = "Новые сообщения пользователей в NettleVPN"
                     enableVibration(true)
+                    enableLights(true)
                 }
                 manager.createNotificationChannel(channel)
             }
+        }
+
+        fun showSupportNotification(
+            context: Context,
+            ticketId: String?,
+            ticketCode: String?,
+            title: String?,
+            body: String?
+        ) {
+            ensureSupportChannel(context)
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
             val openIntent = Intent(context, MainActivity::class.java).apply {
                 action = "space.nettlegroup.vpnadmin.OPEN_SUPPORT"
