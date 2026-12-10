@@ -190,3 +190,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media(prefers-reduced-motion:reduce){.mini-tabs{animation:none}.mini-tabs button svg,.mini-tabs button,.mini-round-action{transition:none}}
 
 .mini-message.assistant{background:#f2f6ff;border-color:#dbe4fa}
+
+.mini-ai-note{margin:0 0 12px;padding:10px 12px;border:1px solid #dce8fa;border-radius:12px;background:#f5f7fc;color:#52627f;font-size:11px;line-height:1.5}
+.mini-message.assistant small{color:#536b9a}
