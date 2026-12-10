@@ -196,7 +196,7 @@
       $("supportBotStatus").textContent="Подключён";
       status("supportBotMessage","Бот @"+username+" проверен и подключён. Вебхук установлен.");
     }catch(error){
-      const messages={support_bot_username_mismatch:"Имя бота не совпадает с токеном.",support_bot_credentials_invalid:"Проверь токен и имя пользователя бота.",support_bot_connection_failed:"Telegram не подтвердил токен или не удалось установить вебхук."};
+      const messages={support_bot_username_mismatch:"Имя бота не совпадает с токеном.",support_bot_credentials_invalid:"Проверь токен и имя пользователя бота.",support_bot_credentials_required:"Для другого имени бота нужен его токен.",support_bot_connection_failed:"Telegram не подтвердил токен или не удалось установить вебхук."};
       status("supportBotMessage",messages[error.message]||("Не удалось подключить бота: "+error.message),true);
     }finally{button.disabled=false;button.textContent="Подключить и проверить бота";}
   }
