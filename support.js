@@ -55,10 +55,10 @@
     const root=$("supportMessages");root.replaceChildren();
     if(!messages.length){root.append(node("p","support-muted","Сообщений пока нет."));return;}
     messages.forEach(item=>{
-      const admin=item.sender_role==="admin";
-      const bubble=node("article","support-message"+(admin?" admin":""));
+      const admin=item.sender_role==="admin",assistant=item.sender_role==="assistant";
+      const bubble=node("article","support-message"+(admin?" admin":assistant?" assistant":""));
       const meta=node("div","support-message-meta");
-      meta.append(node("span","support-message-author",admin?"Поддержка NettleVPN":"Вы"),node("time","",formatDate(item.created_at)));
+      meta.append(node("span","support-message-author",admin?"Поддержка NettleVPN":assistant?"AI-помощник NettleVPN":"Вы"),node("time","",formatDate(item.created_at)));
       bubble.append(meta,node("p","support-message-body",item.body));
       if(item.source==="telegram")bubble.append(node("div","support-message-source","Отправлено через Telegram"));
       root.append(bubble);
