@@ -26,6 +26,7 @@ jobs:
           node --check admin.js
           node --check admin-vpn.js
           node --check site.js
+          node --check motion.js
           node --check bottom-nav.js
           node --check store.js
           node --check wallet.js
@@ -45,6 +46,8 @@ jobs:
           test -s admin-extras.js
           test -s management-ui.css
           test -s interface-polish.css
+          test -s visual-refresh.css
+          test -s motion.js
           test -s app.html
           test -s admin.html
           test -s styles.css
@@ -63,6 +66,14 @@ jobs:
           test -s admin.js
           test -s site.js
           test -s nettle-mark.svg
+          grep -q 'href="./visual-refresh.css' index.html
+          grep -q 'src="./motion.js' index.html
+          grep -q 'href="./visual-refresh.css' store.html
+          grep -q 'src="./motion.js' store.html
+          grep -q 'href="./visual-refresh.css' app.html
+          grep -q 'src="./motion.js' app.html
+          grep -q 'href="./visual-refresh.css' support.html
+          grep -q 'src="./motion.js' support.html
           grep -q 'href="./styles.css' index.html
           grep -q 'href="./styles.css' app.html
           grep -q 'href="./bottom-nav.css' index.html
@@ -72,6 +83,8 @@ jobs:
           grep -q 'href="./vpn-subscription.css' connections.html
           grep -q 'id="checkoutDocuments"' store.html
           grep -q 'id="promoCodeInput"' store.html
+          grep -q 'store-presets' store.js
+          grep -q 'wallet-amount-presets' app.html
           grep -q 'src="./support.js' support.html
           grep -q 'src="./admin-extras.js' admin.html
           grep -q 'href="./support.html"' index.html
