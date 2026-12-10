@@ -4,7 +4,7 @@
     { key: "home", href: "./", label: "Главная", icon: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>' },
     { key: "store", href: "./store.html", label: "Магазин", icon: '<path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>' },
     { key: "account", href: "./app.html", label: "Аккаунт", icon: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/>' },
-    { key: "vpn", href: "./connections.html", label: "VPN-ключ", icon: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-3 3 3 3m-6 0 3 3"/>' },
+    { key: "vpn", href: "./connections.html", label: "Подписка", icon: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-3 3 3 3m-6 0 3 3"/>' },
   ];
   const path = location.pathname;
   const current = path.endsWith("/store.html") ? "store"
