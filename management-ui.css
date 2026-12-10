@@ -40,3 +40,5 @@
 .promo-code-status.error{color:#a34848}
 @media(max-width:900px){.management-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.management-support-layout{grid-template-columns:1fr}.management-support-list{max-height:270px}.management-form,.management-bot-form{grid-template-columns:1fr}.promo-entry-controls{flex-wrap:wrap}.promo-entry-controls .button{width:100%}.management-support-reply>div{flex-direction:column}.management-support-reply .button{width:100%}.store-footer-links{flex-direction:column;gap:8px}}
+
+.management-support-message.assistant{background:#f2f6ff;border-color:#dbe4fa}
