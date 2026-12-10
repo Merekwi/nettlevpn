@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f8f5">
+  <meta name="description" content="NettleVPN — управление подпиской, балансом и устройствами прямо в Telegram.">
+  <title>NettleVPN — Telegram Mini App</title>
+  <link rel="icon" href="./nettle-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./miniapp.css?v=1">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="miniapp-page">
+  <div class="mini-shell">
+    <header class="mini-header">
+      <a class="mini-brand" href="./miniapp.html" aria-label="NettleVPN">
+        <img src="./nettle-mark.svg" alt="">
+        <span>Nettle<span>VPN</span></span>
+      </a>
+      <div class="mini-header-right">
+        <span class="mini-online"><i></i> Личный кабинет</span>
+        <button type="button" class="mini-icon-btn" id="miniRefresh" aria-label="Обновить данные" title="Обновить">↻</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="mini-welcome">
+        <div class="mini-eyebrow">NETTLE GROUP / VPN</div>
+        <h1 id="miniGreeting">Всё под контролем.</h1>
+        <p>Подписка, баланс и устройства в одном месте.</p>
+      </section>
+
+      <section class="mini-auth-state mini-card" id="miniAuthState">
+        <div class="mini-loader"></div>
+        <strong>Подключаем аккаунт</strong>
+        <p>Проверяем Telegram и синхронизируем Nettle Verify.</p>
+      </section>
+
+      <div id="miniWorkspace" hidden>
+        <section class="mini-balance-card">
+          <div class="mini-balance-copy">
+            <span>ТВОЙ БАЛАНС</span>
+            <strong id="miniBalance">— ₽</strong>
+            <small>Средства используются для покупки подписки.</small>
+          </div>
+          <button type="button" class="mini-round-action" data-tab="store" aria-label="Перейти в магазин">＋</button>
+        </section>
+
+        <nav class="mini-tabs" aria-label="Разделы NettleVPN">
+          <button type="button" class="is-active" data-tab="home"><span>⌂</span>Главная</button>
+          <button type="button" data-tab="store"><span>▤</span>Магазин</button>
+          <button type="button" data-tab="devices"><span>▣</span>Устройства</button>
+          <button type="button" data-tab="support"><span>✉</span>Поддержка</button>
+        </nav>
+
+        <section class="mini-view is-active" data-view="home">
+          <div class="mini-section-heading">
+            <div><span class="mini-eyebrow">ТВОЙ ДОСТУП</span><h2>Подписка</h2></div>
+            <button type="button" class="mini-text-button" data-tab="devices">Устройства →</button>
+          </div>
+          <article class="mini-subscription-card" id="miniSubscriptionCard">
+            <div class="mini-subscription-top"><span class="mini-status-dot"></span><span id="miniSubscriptionStatus">Проверяем статус…</span></div>
+            <strong id="miniPlanTitle">Personal</strong>
+            <p id="miniPlanDetails">Загружаем данные подписки.</p>
+            <div class="mini-device-track"><span id="miniDeviceProgress"></span></div>
+            <div class="mini-device-meta"><span id="miniDeviceCount">— устройств</span><span id="miniDeviceLimit">Лимит —</span></div>
+            <button type="button" class="mini-button mini-button-primary" id="miniSubscriptionAction" data-tab="store">Выбрать подписку</button>
+          </article>
+
+          <div class="mini-section-heading mini-section-heading-spaced">
+            <div><span class="mini-eyebrow">БЫСТРЫЕ ДЕЙСТВИЯ</span><h2>Что нужно сделать?</h2></div>
+          </div>
+          <div class="mini-action-grid">
+            <button type="button" class="mini-action-card" data-tab="store"><span class="mini-action-icon">＋</span><strong>Купить подписку</strong><small>Выбрать тариф и срок</small></button>
+            <button type="button" class="mini-action-card" data-tab="devices"><span class="mini-action-icon">▣</span><strong>Мои устройства</strong><small>Просмотр и управление</small></button>
+            <button type="button" class="mini-action-card" data-tab="support"><span class="mini-action-icon">✉</span><strong>Поддержка</strong><small>Задать вопрос команде</small></button>
+            <a class="mini-action-card" href="./legal.html"><span class="mini-action-icon">⌑</span><strong>Документы</strong><small>Условия и конфиденциальность</small></a>
+          </div>
+          <p class="mini-footnote" id="miniInfraNote"></p>
+        </section>
+
+        <section class="mini-view" data-view="store">
+          <div class="mini-section-heading">
+            <div><span class="mini-eyebrow">NETTLEVPN / STORE</span><h2>Настрой подписку</h2></div>
+          </div>
+          <article class="mini-card mini-product-card">
+            <div class="mini-product-brand"><img src="./nettle-mark.svg" alt=""><span>PERSONAL</span></div>
+            <h3 id="miniProductTitle">Загружаем тариф…</h3>
+            <p id="miniProductDescription">Одна подписка для нескольких устройств.</p>
+            <div class="mini-feature-pills"><span>VLESS · Happ</span><span>От 4 до 100 устройств</span><span>Нидерланды</span></div>
+          </article>
+
+          <article class="mini-card mini-config-card">
+            <div class="mini-form-grid">
+              <label class="mini-field">Количество устройств
+                <div class="mini-quantity">
+                  <button type="button" id="miniDevicesMinus" aria-label="Уменьшить количество">−</button>
+                  <input id="miniDevices" type="number" min="4" max="100" step="1" value="4" inputmode="numeric">
+                  <button type="button" id="miniDevicesPlus" aria-label="Увеличить количество">＋</button>
+                </div>
+                <span class="mini-field-note">Первые 4 устройства уже включены.</span>
+              </label>
+              <label class="mini-field">Срок подписки
+                <select id="miniMonths">
+                  <option value="1">1 месяц</option>
+                  <option value="3">3 месяца</option>
+                  <option value="6">6 месяцев</option>
+                  <option value="12">12 месяцев</option>
+                </select>
+                <span class="mini-field-note" id="miniTermDiscount">Без скидки за срок.</span>
+              </label>
+            </div>
+            <div class="mini-presets" id="miniDevicePresets">
+              <button type="button" data-count="4" aria-pressed="true">4</button>
+              <button type="button" data-count="6" aria-pressed="false">6</button>
+              <button type="button" data-count="10" aria-pressed="false">10</button>
+              <button type="button" data-count="20" aria-pressed="false">20</button>
+            </div>
+            <div class="mini-quote">
+              <div><span>Итого за выбранный срок</span><strong id="miniQuote">— ₽</strong><small id="miniQuoteMonthly">— в месяц</small></div>
+              <span class="mini-save" id="miniQuoteSave">—</span>
+            </div>
+            <p class="mini-breakdown" id="miniQuoteBreakdown"></p>
+            <div class="mini-promo">
+              <label for="miniPromoCode">Промокод</label>
+              <div class="mini-promo-row"><input id="miniPromoCode" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Введите промокод"><button type="button" class="mini-button mini-button-outline" id="miniApplyPromo">Применить</button></div>
+              <p id="miniPromoStatus" role="status">При наличии промокода укажи его здесь.</p>
+            </div>
+            <div class="mini-consents">
+              <label><input id="miniTerms" type="checkbox"><span>Принимаю <a href="./legal.html#agreement">пользовательское соглашение</a> и <a href="./legal.html#offer">условия оплаты</a>.</span></label>
+              <label><input id="miniPrivacy" type="checkbox"><span>Даю отдельное <a href="./legal.html#consent">согласие на обработку персональных данных</a>.</span></label>
+            </div>
+            <button type="button" class="mini-button mini-button-primary mini-full" id="miniPurchase" disabled>Оформить подписку</button>
+            <p class="mini-status-message" id="miniPurchaseStatus" role="status">Проверяем доступность покупки…</p>
+          </article>
+        </section>
+
+        <section class="mini-view" data-view="devices">
+          <div class="mini-section-heading"><div><span class="mini-eyebrow">NETTLEVPN / DEVICES</span><h2>Устройства</h2></div><button type="button" class="mini-text-button" id="miniDevicesRefresh">Обновить</button></div>
+          <article class="mini-card mini-device-overview">
+            <div><span>Использовано слотов</span><strong id="miniDevicesUsed">—</strong></div>
+            <div><span>Всего доступно</span><strong id="miniDevicesMax">—</strong></div>
+            <div class="mini-device-track"><span id="miniDevicesProgress"></span></div>
+            <p>Устройство регистрируется автоматически, когда добавляет или обновляет ссылку подписки в Happ.</p>
+          </article>
+          <div class="mini-device-list" id="miniDeviceList"><p class="mini-muted">Загружаем устройства…</p></div>
+          <article class="mini-card mini-link-card" id="miniSubscriptionLinkCard" hidden>
+            <strong>Общая ссылка подписки</strong>
+            <p>Добавь эту ссылку в Happ на каждом устройстве.</p>
+            <code id="miniSubscriptionUrl"></code>
+            <button type="button" class="mini-button mini-button-outline mini-full" id="miniCopySubscription">Скопировать ссылку</button>
+          </article>
+        </section>
+
+        <section class="mini-view" data-view="support">
+          <div class="mini-section-heading"><div><span class="mini-eyebrow">NETTLEVPN / HELP</span><h2>Поддержка</h2></div><button type="button" class="mini-text-button" id="miniSupportRefresh">Обновить</button></div>
+          <article class="mini-card mini-support-telegram" id="miniTelegramStatus">
+            <div><strong>Уведомления в Telegram</strong><p id="miniTelegramDescription">Проверяем подключение…</p></div>
+            <button type="button" class="mini-button mini-button-outline" id="miniTelegramConnect" hidden>Подключить</button>
+          </article>
+          <div class="mini-support-layout">
+            <article class="mini-card mini-support-list-card">
+              <div class="mini-support-list-heading"><strong>Мои обращения</strong><button type="button" class="mini-text-button" id="miniNewTicket">＋ Новое</button></div>
+              <div id="miniTicketList" class="mini-ticket-list"><p class="mini-muted">Загружаем обращения…</p></div>
+            </article>
+            <article class="mini-card mini-chat-card">
+              <div id="miniChatHeading"><strong>Новое обращение</strong><p>Опиши вопрос, и поддержка ответит в этом чате.</p></div>
+              <form id="miniNewTicketForm" class="mini-support-form">
+                <label>Тема<input id="miniTicketSubject" maxlength="160" required placeholder="Например, вопрос по подписке"></label>
+                <label>Сообщение<textarea id="miniTicketBody" rows="4" maxlength="4000" required placeholder="Опиши, чем мы можем помочь."></textarea></label>
+                <button type="submit" class="mini-button mini-button-primary mini-full" id="miniCreateTicket">Отправить обращение</button>
+              </form>
+              <div id="miniConversation" hidden>
+                <div id="miniMessages" class="mini-messages"><p class="mini-muted">Выбери обращение.</p></div>
+                <form id="miniReplyForm" class="mini-reply-form">
+                  <textarea id="miniReplyBody" rows="2" maxlength="4000" required placeholder="Написать сообщение…"></textarea>
+                  <button type="submit" class="mini-button mini-button-primary">Отправить</button>
+                </form>
+                <p id="miniClosedNote" class="mini-muted" hidden>Это обращение закрыто. Создай новое, чтобы продолжить.</p>
+              </div>
+            </article>
+          </div>
+          <p class="mini-status-message" id="miniSupportStatus" role="status"></p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="mini-footer"><span>© 2026 Nettle Group</span><a href="./legal.html">Документы и условия</a><a href="./support.html">Открыть полную поддержку</a></footer>
+    <div class="mini-toast" id="miniToast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="./miniapp.js?v=1" defer></script>
+</body>
+</html>
