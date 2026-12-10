@@ -10,12 +10,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css?v=11">
+  <link rel="stylesheet" href="./interface-polish.css?v=1">
+  <link rel="stylesheet" href="./management-ui.css?v=1">
+  <link rel="stylesheet" href="./support.css?v=1">
 </head>
 <body class="admin-page">
   <main class="admin-shell">
     <header class="app-header">
       <a class="brand" href="./"><img src="./nettle-mark.svg" alt="" class="brand-mark"><span>nettle<span class="brand-accent">vpn</span></span></a>
-      <a class="text-link" href="./app.html">Личный кабинет</a>
+      <div class="store-toolbar"><a class="text-link" href="./support.html">Поддержка</a><a class="text-link" href="./app.html">Личный кабинет</a></div>
     </header>
 
     <section class="admin-guard app-panel" id="adminGuard" hidden>
@@ -144,11 +147,54 @@
         </div>
         <p class="admin-message" id="vpnAdminDevicesMessage" role="status"></p>
       </section>
+
+      <section class="app-panel admin-vpn-panel">
+        <div class="admin-table-heading"><div><h2>Промокоды</h2><p>Создавай скидки, задавай лимиты и приостанавливай коды. Пустое поле кода создаст случайный код автоматически.</p></div><button type="button" class="button button-secondary" id="refreshPromocodes">Обновить</button></div>
+        <form id="promoForm" class="management-form">
+          <label>Код (необязательно)<input id="promoCode" maxlength="32" autocomplete="off" placeholder="Например, WELCOME10"></label>
+          <label>Тип скидки<select id="promoDiscountType"><option value="percent">Процент</option><option value="fixed">Фиксированная сумма, ₽</option></select></label>
+          <label>Размер скидки<input id="promoDiscountValue" type="number" min="1" max="90" step="1" value="10" required></label>
+          <label>Всего активаций<input id="promoMaxRedemptions" type="number" min="1" placeholder="Без лимита"></label>
+          <label>На один аккаунт<input id="promoMaxPerUser" type="number" min="1" max="100" value="1" required></label>
+          <label>Минимальный заказ, ₽<input id="promoMinOrderRub" type="number" min="0" step="1" value="0"></label>
+          <label>Начало действия<input id="promoStartsAt" type="datetime-local"></label>
+          <label>Окончание действия<input id="promoEndsAt" type="datetime-local"></label>
+          <div class="management-form-action"><button type="submit" class="button button-primary" id="promoCreate">Выпустить промокод</button></div>
+        </form>
+        <p class="admin-form-hint">Процентная скидка ограничена 90%. Один заказ может использовать один промокод. Скидка и лимиты повторно проверяются сервером при оплате.</p>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Код</th><th>Скидка</th><th>Использовано</th><th>Срок</th><th>Статус</th><th>Действие</th></tr></thead><tbody id="promocodesTable"><tr><td colspan="6" class="admin-empty">Загружаем…</td></tr></tbody></table></div>
+        <p class="admin-message" id="promocodesMessage" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="app-panel admin-vpn-panel">
+        <div class="admin-table-heading"><div><h2>Поддержка пользователей</h2><p>Ответы администрации отправляются только отсюда. Если клиент привязал Telegram, ответ автоматически придёт ему в бот.</p></div><button type="button" class="button button-secondary" id="refreshAdminSupport">Обновить</button></div>
+        <div class="management-support-layout">
+          <div class="management-support-list" id="adminSupportTickets"><p class="admin-empty">Загружаем обращения…</p></div>
+          <div class="management-support-chat">
+            <div class="management-support-heading" id="adminSupportHeading"><strong>Выбери обращение</strong><span>Ответы клиентам отправляются с сайта.</span></div>
+            <div class="management-support-messages" id="adminSupportMessages"><p class="admin-empty">Сообщения появятся здесь.</p></div>
+            <form id="adminSupportReplyForm" class="management-support-reply" hidden><textarea id="adminSupportReply" rows="3" maxlength="4000" required placeholder="Ответ пользователю…"></textarea><div><button type="button" class="button button-secondary" id="adminSupportClose">Закрыть обращение</button><button type="submit" class="button button-primary" id="adminSupportSend">Ответить</button></div></form>
+          </div>
+        </div>
+        <p class="admin-message" id="adminSupportMessage" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="app-panel admin-vpn-panel">
+        <div class="admin-table-heading"><div><h2>Telegram-бот поддержки</h2><p>Создай отдельного бота через @BotFather. Не используй бота Nettle Verify: у него другой вебхук.</p></div><span class="status-label" id="supportBotStatus">Не настроен</span></div>
+        <form id="supportBotForm" class="management-form management-bot-form">
+          <label>Имя бота<input id="supportBotUsername" required maxlength="64" placeholder="my_nettlevpn_support_bot"></label>
+          <label>Токен бота<input id="supportBotToken" type="password" required maxlength="200" autocomplete="new-password" placeholder="Токен из BotFather"></label>
+          <div class="management-form-action"><button type="submit" class="button button-primary" id="supportBotSave">Подключить и проверить бота</button></div>
+        </form>
+        <p class="admin-form-hint">Токен шифруется на сервере и не возвращается в браузер. Сервис сам установит webhook на API и сохранит только хеш проверочного секрета.</p>
+        <p class="admin-message" id="supportBotMessage" role="status" aria-live="polite"></p>
+      </section>
     </div>
 
     <footer class="app-footer"><span>© 2026 NETTLE GROUP</span><span>Доступ проверяется сервером Nettle Verify</span></footer>
   </main>
   <script src="./admin.js?v=6" defer></script>
   <script src="./admin-vpn.js?v=5" defer></script>
+  <script src="./admin-extras.js?v=1" defer></script>
 </body>
 </html>
