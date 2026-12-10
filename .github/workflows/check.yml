@@ -28,6 +28,8 @@ jobs:
           node --check site.js
           node --check bottom-nav.js
           node --check store.js
+          node --check support.js
+          node --check admin-extras.js
           node --check connections.js
           node --check vpn-account.js
           node --check sw.js
@@ -36,6 +38,12 @@ jobs:
       - name: Check local asset references
         run: |
           test -s index.html
+          test -s support.html
+          test -s support.css
+          test -s support.js
+          test -s admin-extras.js
+          test -s management-ui.css
+          test -s interface-polish.css
           test -s app.html
           test -s admin.html
           test -s styles.css
@@ -61,6 +69,10 @@ jobs:
           grep -q 'href="./bottom-nav.css' connections.html
           grep -q 'href="./vpn-subscription.css' connections.html
           grep -q 'id="checkoutDocuments"' store.html
+          grep -q 'id="promoCodeInput"' store.html
+          grep -q 'src="./support.js' support.html
+          grep -q 'src="./admin-extras.js' admin.html
+          grep -q 'href="./support.html"' index.html
           grep -q 'id="checkoutTerms"' store.html
           grep -q 'id="checkoutPrivacy"' store.html
           grep -q 'id="privacy"' legal.html
