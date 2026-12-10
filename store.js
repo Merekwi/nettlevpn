@@ -11,7 +11,8 @@
     months: 1,
     purchaseEnabled: false,
     documentsLoaded: false,
-    busy: false
+    busy: false,
+    purchased: false
   };
 
   async function api(path, options = {}) {
@@ -226,7 +227,7 @@
     const terms = $("checkoutTerms")?.checked === true;
     const consent = $("checkoutPrivacy")?.checked === true;
     const available = state.purchaseEnabled;
-    const canPay = state.authenticated && available && terms && consent && state.documentsLoaded && !state.busy;
+    const canPay = state.authenticated && available && terms && consent && state.documentsLoaded && !state.busy && !state.purchased;
     button.disabled = !canPay;
 
     const note = $("checkoutAvailability");
@@ -271,6 +272,7 @@
   }
 
   function showSuccess(result) {
+    state.purchased = true;
     $("checkoutPay").disabled = true;
     const currentBalance = result.balanceKopecks;
     if (currentBalance != null) $("storeBalance").textContent = "Баланс: " + rubles(currentBalance);
@@ -288,7 +290,7 @@
   }
 
   async function pay() {
-    if (state.busy) return;
+    if (state.busy || state.purchased) return;
     if (!state.authenticated) {
       $("storeLogin").hidden = false;
       showCheckoutMessage("Сначала войди в аккаунт Nettle Verify.", true);
