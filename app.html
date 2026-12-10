@@ -12,13 +12,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css?v=11">
+  <link rel="stylesheet" href="./interface-polish.css?v=1">
   <link rel="stylesheet" href="./bottom-nav.css?v=2">
 </head>
 <body class="app-page">
   <main class="app-shell">
     <header class="app-header">
       <a class="brand" href="./"><img src="./nettle-mark.svg" alt="" class="brand-mark"><span>nettle<span class="brand-accent">vpn</span></span></a>
-      <div class="header-right"><span class="app-status" id="appStatus">Личный кабинет</span><a class="text-link" href="./">На главную</a></div>
+      <div class="header-right"><span class="app-status" id="appStatus">Личный кабинет</span><a class="text-link" href="./support.html">Поддержка</a><a class="text-link" href="./">На главную</a></div>
     </header>
 
     <section class="app-intro">
@@ -88,7 +89,7 @@
           <span class="shortcut-arrow">→</span>
         </a>
         <a href="./connections.html">
-          <span><strong>Мой VPN-ключ</strong><small>Отдельный ключ для каждого места в подписке</small></span>
+          <span><strong>Мой VPN-ключ</strong><small>Одна ссылка подписки и управление слотами устройств</small></span>
           <span class="shortcut-arrow">→</span>
         </a>
       </nav>
@@ -112,6 +113,7 @@
         <p class="identity-note" id="identityNotice">Привязка необязательна. Один способ входа можно связать только с одним профилем.</p>
       </section>
 
+      <div class="account-support-link"><a href="./support.html">Связаться с поддержкой →</a><span>Ответы администрации на сайте, уведомления можно получать в Telegram.</span></div>
       <div class="account-actions">
         <button class="button button-secondary" id="refreshSession" type="button">Обновить</button>
         <button class="button button-secondary" id="manageVerify" type="button">Профиль Nettle Verify</button>
@@ -123,7 +125,7 @@
 
     <footer class="app-footer">
       <span>© 2026 NETTLE GROUP</span>
-      <a href="https://www.nettlegroup.space/account.html">Nettle Verify</a>
+      <div class="store-footer-links"><a href="./support.html">Поддержка</a><a href="./legal.html#agreement">Соглашение</a><a href="./legal.html#privacy">Конфиденциальность</a><a href="https://www.nettlegroup.space/account.html">Nettle Verify</a></div>
     </footer>
   </main>
   <script src="./app.js?v=8" defer></script>
