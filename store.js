@@ -12,6 +12,8 @@
     purchaseEnabled: false,
     documentsLoaded: false,
     busy: false,
+    promoBusy: false,
+    promo: null,
     purchased: false
   };
 
@@ -105,6 +107,80 @@
   }
   function quoteKopecks() {
     return quoteDetails().total;
+  }
+
+  function quoteKey() {
+    return [Number(state.product?.id||0),state.deviceCount,state.months].join(":");
+  }
+  function finalQuoteKopecks() {
+    const promo=state.promo;
+    return promo&&promo.quoteKey===quoteKey()
+      ? Math.max(100,quoteKopecks()-Number(promo.discountKopecks||0))
+      : quoteKopecks();
+  }
+  function setPromoStatus(text,error=false,success=false) {
+    const node=$("promoCodeStatus");
+    if(!node)return;
+    node.textContent=text||"";
+    node.classList.toggle("error",!!error);
+    node.classList.toggle("success",!!success);
+  }
+  function clearPromo(statusText="Промокод можно добавить перед оплатой.") {
+    state.promo=null;
+    if($("promoCodeInput"))$("promoCodeInput").value="";
+    setPromoStatus(statusText);
+    updateCheckoutSummary();
+  }
+  async function applyPromo() {
+    if(state.promoBusy||state.busy||state.purchased)return;
+    const code=$("promoCodeInput").value.trim().toUpperCase();
+    if(!code){clearPromo("Введи промокод.");return;}
+    state.promoBusy=true;
+    const button=$("applyPromo");
+    button.disabled=true;
+    button.textContent="Проверяем…";
+    state.promo=null;
+    setPromoStatus("Проверяем срок действия и условия промокода…");
+    updatePayAvailability();
+    try{
+      const data=await api("/api/store/promo/validate",{
+        method:"POST",
+        body:JSON.stringify({
+          serviceId:Number(state.product.id),
+          deviceCount:state.deviceCount,
+          months:state.months,
+          code
+        })
+      });
+      state.promo={
+        code:data.promoCode,
+        discountKopecks:Number(data.discountKopecks),
+        originalPriceKopecks:Number(data.originalPriceKopecks),
+        priceKopecks:Number(data.priceKopecks),
+        quoteKey:quoteKey()
+      };
+      $("promoCodeInput").value=data.promoCode;
+      setPromoStatus("Промокод применён. Экономия "+rubles(data.discountKopecks)+".",false,true);
+      updateCheckoutSummary();
+    }catch(error){
+      const messages={
+        promo_code_invalid:"Такого промокода нет. Проверь написание.",
+        promo_code_unavailable:"Срок действия промокода ещё не начался или уже закончился.",
+        promo_code_not_applicable:"Этот промокод не подходит для выбранного тарифа.",
+        promo_minimum_order:"Сумма заказа меньше минимальной для этого промокода.",
+        promo_code_exhausted:"Лимит активаций промокода исчерпан.",
+        promo_already_used:"Ты уже использовал этот промокод.",
+        promo_discount_unavailable:"Скидка для этого заказа недоступна."
+      };
+      setPromoStatus(messages[error.message]||("Не удалось применить промокод: "+error.message),true);
+      state.promo=null;
+      updateCheckoutSummary();
+    }finally{
+      state.promoBusy=false;
+      button.disabled=false;
+      button.textContent="Применить";
+      updatePayAvailability();
+    }
   }
 
   function renderProduct() {
@@ -214,6 +290,11 @@
   }
 
   function updateQuote() {
+    if(state.promo&&state.promo.quoteKey!==quoteKey()){
+      state.promo=null;
+      if($("promoCodeInput"))$("promoCodeInput").value="";
+      setPromoStatus("Параметры тарифа изменились. Промокод нужно применить заново.");
+    }
     const amount = $("storeQuote");
     if (amount) amount.textContent = rubles(quoteKopecks());
     const details = quoteDetails();
@@ -237,8 +318,12 @@
     addSummaryItem(root, "Тариф", state.product.title || "Personal");
     addSummaryItem(root, "Устройства", String(state.deviceCount) + " · один общий ключ");
     addSummaryItem(root, "Срок", monthLabel(state.months));
-    addSummaryItem(root, "Скидка", quoteDetails().discountPercent + "%");
-    $("checkoutTotal").textContent = rubles(quoteKopecks());
+    addSummaryItem(root, "Скидка по тарифу", quoteDetails().discountPercent + "%");
+    if(state.promo&&state.promo.quoteKey===quoteKey()){
+      addSummaryItem(root,"Промокод",state.promo.code);
+      addSummaryItem(root,"Дополнительная скидка","−"+rubles(state.promo.discountKopecks));
+    }
+    $("checkoutTotal").textContent = rubles(finalQuoteKopecks());
     updatePayAvailability();
   }
 
@@ -283,7 +368,7 @@
     const terms = $("checkoutTerms")?.checked === true;
     const consent = $("checkoutPrivacy")?.checked === true;
     const available = state.purchaseEnabled;
-    const canPay = state.authenticated && available && terms && consent && state.documentsLoaded && !state.busy && !state.purchased;
+    const canPay = state.authenticated && available && terms && consent && state.documentsLoaded && !state.busy && !state.promoBusy && !state.purchased;
     button.disabled = !canPay;
 
     const note = $("checkoutAvailability");
@@ -303,6 +388,9 @@
     $("checkoutPanel").hidden = false;
     $("checkoutTerms").checked = false;
     $("checkoutPrivacy").checked = false;
+    state.promo=null;
+    $("promoCodeInput").value="";
+    setPromoStatus("Промокод можно добавить перед оплатой.");
     $("storeLogin").hidden = state.authenticated;
     updateCheckoutSummary();
     showCheckoutMessage("");
@@ -389,7 +477,8 @@
           deviceCount: state.deviceCount,
           months: state.months,
           termsAccepted: true,
-          personalDataConsent: true
+          personalDataConsent: true,
+          promoCode: state.promo&&state.promo.quoteKey===quoteKey()?state.promo.code:null
         })
       });
       showSuccess(result);
@@ -402,6 +491,13 @@
         vpn_provider_not_configured: "VPN-сервер ещё не подключён. Деньги не списаны.",
         vpn_location_not_ready: "Локация пока не готова. Деньги не списаны.",
         invalid_device_count: "Выбрано недопустимое количество устройств.",
+        promo_code_invalid: "Промокод недействителен. Деньги не списаны.",
+        promo_code_unavailable: "Срок действия промокода завершён или ещё не начался.",
+        promo_code_not_applicable: "Промокод не подходит к выбранному тарифу.",
+        promo_minimum_order: "Сумма заказа меньше минимальной для промокода.",
+        promo_code_exhausted: "Лимит активаций промокода исчерпан.",
+        promo_already_used: "Этот промокод уже использован твоим аккаунтом.",
+        promo_discount_unavailable: "Скидка по этому промокоду не может быть применена.",
         invalid_subscription_term: "Выбран недопустимый срок подписки.",
         terms_acceptance_required: "Не подтверждено пользовательское соглашение.",
         personal_data_consent_required: "Не получено отдельное согласие на обработку персональных данных.",
@@ -450,6 +546,9 @@
   $("checkoutTerms").addEventListener("change", updatePayAvailability);
   $("checkoutPrivacy").addEventListener("change", updatePayAvailability);
   $("checkoutPay").addEventListener("click", pay);
+  $("applyPromo").addEventListener("click",applyPromo);
+  $("promoCodeInput").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();applyPromo();}});
+  $("promoCodeInput").addEventListener("input",()=>{if(state.promo){state.promo=null;updateCheckoutSummary();setPromoStatus("Промокод изменён. Примени его заново.");}});
 
   initialize();
 })();
