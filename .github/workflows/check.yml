@@ -28,6 +28,7 @@ jobs:
           node --check site.js
           node --check bottom-nav.js
           node --check store.js
+          node --check wallet.js
           node --check support.js
           node --check admin-extras.js
           node --check connections.js
@@ -52,6 +53,7 @@ jobs:
           test -s store-customizer.css
           test -s vpn-subscription.css
           test -s admin-vpn.js
+          test -s wallet.js
           test -s store.js
           test -s connections.js
           test -s vpn-account.js
@@ -76,6 +78,9 @@ jobs:
           grep -q 'id="checkoutTerms"' store.html
           grep -q 'id="checkoutPrivacy"' store.html
           grep -q 'id="privacy"' legal.html
+          grep -q 'Оплатить через СБП' app.html
+          ! grep -q 'Пополнения подтверждаются администратором' app.html
+          ! grep -q 'walletTopupsTable' admin.html
           grep -q 'id="offer"' legal.html
           grep -q 'src="./app.js' app.html
           grep -q 'src="./bottom-nav.js' legal.html
