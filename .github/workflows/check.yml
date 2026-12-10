@@ -27,6 +27,7 @@ jobs:
           node --check admin-vpn.js
           node --check site.js
           node --check motion.js
+          node --check miniapp.js
           node --check bottom-nav.js
           node --check store.js
           node --check wallet.js
@@ -48,6 +49,9 @@ jobs:
           test -s interface-polish.css
           test -s visual-refresh.css
           test -s motion.js
+          test -s miniapp.html
+          test -s miniapp.css
+          test -s miniapp.js
           test -s app.html
           test -s admin.html
           test -s styles.css
@@ -85,6 +89,12 @@ jobs:
           grep -q 'id="promoCodeInput"' store.html
           grep -q 'store-presets' store.js
           grep -q 'wallet-amount-presets' app.html
+          grep -q 'miniapp.css' miniapp.html
+          grep -q 'miniapp.js' miniapp.html
+          grep -q 'api/auth/vpn-miniapp' miniapp.js
+          grep -q 'api/store/purchase' miniapp.js
+          grep -q 'api/wallet/sbp-payments' miniapp.js
+          grep -q 'api/support/messages' miniapp.js
           grep -q 'src="./support.js' support.html
           grep -q 'src="./admin-extras.js' admin.html
           grep -q 'href="./support.html"' index.html
