@@ -47,6 +47,8 @@
       return;
     }
 
+    root.append(node("p", "vpn-muted", "Активных ключей: " + devices.length + " из " + Number(dashboard.deviceLimit || devices.length) + ". Для каждого устройства используй отдельный ключ."));
+
     devices.forEach(device => {
       const row = node("article", "connection-item");
       const main = node("div", "connection-main");
@@ -73,7 +75,7 @@
       row.append(main, actions);
       root.append(row);
     });
-    root.append(node("p", "vpn-muted", "В Happ нажми «+», выбери «Вставить из буфера обмена» и добавь скопированный VLESS-ключ."));
+    root.append(node("p", "vpn-muted", "На нужном устройстве в Happ нажми «+», выбери «Вставить из буфера обмена» и добавь соответствующий ему VLESS-ключ."));
     const manage = node("a", "text-link", "Управлять устройствами");
     manage.href = "./connections.html";
     root.append(manage);
