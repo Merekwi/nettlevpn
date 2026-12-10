@@ -71,25 +71,6 @@ object ApiClient {
             )
         }
 
-    suspend fun registerPush(token: String, fcmToken: String) {
-        post(
-            token,
-            "/api/admin/mobile/push/register",
-            JSONObject()
-                .put("installationId", SecureSessionStore.installationId())
-                .put("fcmToken", fcmToken)
-                .put("deviceName", android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL)
-        )
-    }
-
-    suspend fun unregisterPush(token: String) {
-        post(
-            token,
-            "/api/admin/mobile/push/unregister",
-            JSONObject().put("installationId", SecureSessionStore.installationId())
-        )
-    }
-
     private fun request(method: String, path: String, payload: JSONObject?, token: String?): JSONObject {
         val url = API_BASE + path
         val builder = Request.Builder()
