@@ -111,7 +111,8 @@
       button.type="button";button.setAttribute("aria-pressed",String(Number(ticket.id)===Number(state.selectedTicketId)));
       button.append(node("strong","",ticket.ticket_code+" · "+ticket.subject));
       const identity=[ticket.display_name||("Профиль #"+ticket.user_id),ticket.telegram_username?"@"+ticket.telegram_username:null].filter(Boolean).join(" · ");
-      const labels={open:"Открыто",waiting_admin:"Ждёт ответа",waiting_user:"Ждёт пользователя",closed:"Закрыто"};\n      button.append(node("span","",identity+" · "+(labels[ticket.status]||ticket.status)));
+      const labels={open:"Открыто",waiting_admin:"Ждёт ответа",waiting_user:"Ждёт пользователя",closed:"Закрыто"};
+      button.append(node("span","",identity+" · "+(labels[ticket.status]||ticket.status)));
       if(ticket.last_message)button.append(node("span","",ticket.last_message));
       button.addEventListener("click",()=>selectSupportTicket(Number(ticket.id)));
       root.append(button);
