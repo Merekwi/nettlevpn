@@ -183,7 +183,7 @@
         $("supportBotUsername").value=data.username||"";
         $("supportBotToken").required=false;
         $("supportBotToken").placeholder="Токен сохранён. Заполни только при замене.";
-        status("supportBotMessage","Бот @"+data.username+" подключён. Вебхук установлен.");
+        status("supportBotMessage","Бот @"+data.username+" подключён. Вебхук и кнопка меню настроены.");
       }else{
         $("supportBotToken").required=true;
         status("supportBotMessage","Создай отдельного бота через @BotFather и введи его токен.");
@@ -200,7 +200,7 @@
       $("supportBotToken").value="";$("supportBotToken").required=false;
       $("supportBotToken").placeholder="Токен сохранён. Заполни только при замене.";
       $("supportBotStatus").textContent="Подключён";
-      status("supportBotMessage","Бот @"+username+" проверен и подключён. Вебхук установлен.");
+      status("supportBotMessage","Бот @"+username+" проверен. Вебхук, команды и кнопка Mini App настроены.");
     }catch(error){
       const messages={support_bot_username_mismatch:"Имя бота не совпадает с токеном.",support_bot_credentials_invalid:"Проверь токен и имя пользователя бота.",support_bot_credentials_required:"Для другого имени бота нужен его токен.",support_bot_connection_failed:"Telegram не подтвердил токен или не удалось установить вебхук."};
       status("supportBotMessage",messages[error.message]||("Не удалось подключить бота: "+error.message),true);
