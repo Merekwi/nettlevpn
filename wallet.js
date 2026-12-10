@@ -1,5 +1,6 @@
 (() => {
   "use strict";
+
   const API = "https://api.nettlegroup.space";
   const $ = id => document.getElementById(id);
   let initialized = false;
@@ -9,72 +10,92 @@
     const headers = { Accept: "application/json", ...(options.headers || {}) };
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
     const response = await fetch(API + path, {
-      method: options.method || "GET", credentials: "include", mode: "cors", cache: "no-store",
-      headers, body: options.body
+      method: options.method || "GET",
+      credentials: "include",
+      mode: "cors",
+      cache: "no-store",
+      headers,
+      body: options.body
     });
     let data = {};
     try { data = await response.json(); } catch (_) {}
-    if (!response.ok) throw new Error(data.error || ("HTTP " + response.status));
+    if (!response.ok) {
+      const error = new Error(data.error || ("HTTP " + response.status));
+      error.status = response.status;
+      error.data = data;
+      throw error;
+    }
     return data;
   }
 
   function rubles(kopecks) {
-    return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(Number(kopecks || 0) / 100);
+    return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 })
+      .format(Number(kopecks || 0) / 100);
   }
-  function statusLabel(status) {
-    return ({ pending: "Ожидает подтверждения", approved: "Зачислено", rejected: "Отклонено", cancelled: "Отменено" })[status] || status;
-  }
+
   function setMessage(message, error = false) {
     const node = $("walletTopupStatus");
     node.textContent = message || "";
     node.classList.toggle("error", !!error);
   }
-  function render(data) {
-    $("walletBalance").textContent = rubles(data.balanceKopecks) + " ₽";
-    const pending = $("walletPendingTopups");
-    pending.replaceChildren();
-    (data.topups || []).filter(item => item.status === "pending").slice(0, 3).forEach(item => {
-      const row = document.createElement("div");
-      row.className = "wallet-pending-item";
-      row.textContent = "Заявка " + item.order_code + " · " + rubles(item.amount_kopecks) + " ₽ · " + statusLabel(item.status);
-      pending.append(row);
-    });
-  }
+
   async function refresh() {
     try {
       const data = await api("/api/wallet");
-      render(data);
+      $("walletBalance").textContent = rubles(data.balanceKopecks) + " ₽";
+      $("walletMode").textContent = "Мгновенное зачисление после успешной оплаты через СБП";
       return data;
     } catch (error) {
-      setMessage(error.message || "Не удалось загрузить баланс.", true);
+      setMessage("Не удалось загрузить баланс: " + error.message, true);
       return null;
     }
   }
-  async function createTopup() {
+
+  function validPaymentUrl(value) {
+    try {
+      const parsed = new URL(String(value || ""));
+      return parsed.protocol === "https:" ? parsed.href : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function createSbpPayment() {
     if (busy) return;
-    const amount = Number($("walletTopupAmount").value);
-    if (!Number.isSafeInteger(amount) || amount < 100 || amount > 50000) {
+    const amountRub = Number($("walletTopupAmount").value);
+    if (!Number.isSafeInteger(amountRub) || amountRub < 100 || amountRub > 50000) {
       setMessage("Укажи сумму от 100 до 50 000 ₽.", true);
       return;
     }
+
     busy = true;
     const button = $("walletTopupCreate");
     button.disabled = true;
-    setMessage("Создаём заявку на пополнение…");
+    button.textContent = "Создаём оплату…";
+    setMessage("Подготавливаем безопасную оплату через СБП…");
+
     try {
-      const result = await api("/api/wallet/topups", {
+      const result = await api("/api/wallet/sbp-payments", {
         method: "POST",
-        body: JSON.stringify({ amountRub: amount, comment: "Заявка на пополнение баланса." })
+        body: JSON.stringify({ amountRub })
       });
-      setMessage("Заявка " + result.topup.order_code + " создана. Зачисление произойдёт после проверки поступления денег администратором.");
-      $("walletTopupForm").hidden = true;
-      await refresh();
+      const paymentUrl = validPaymentUrl(result.paymentUrl || result.confirmationUrl);
+      if (!paymentUrl) throw new Error("sbp_payment_url_invalid");
+
+      setMessage("Переходим к оплате через СБП…");
+      window.location.assign(paymentUrl);
     } catch (error) {
-      const messages = { topup_amount_must_be_100_to_50000: "Сумма должна быть от 100 до 50 000 ₽." };
-      setMessage(messages[error.message] || error.message, true);
+      const errors = {
+        topup_amount_must_be_100_to_50000: "Сумма должна быть от 100 до 50 000 ₽.",
+        sbp_provider_not_configured: "Онлайн-эквайринг СБП ещё не подключён к серверу. Ручных переводов и ручного зачисления больше нет.",
+        sbp_payment_provider_unavailable: "Платёжный сервис временно недоступен. Деньги не списаны.",
+        sbp_payment_url_invalid: "Платёжный сервис вернул некорректную ссылку. Деньги не списаны."
+      };
+      setMessage(errors[error.message] || ("Не удалось создать оплату: " + error.message), true);
     } finally {
       busy = false;
       button.disabled = false;
+      button.textContent = "Оплатить через СБП";
     }
   }
 
@@ -85,15 +106,22 @@
       $("walletTopupForm").hidden = !$("walletTopupForm").hidden;
       if (!$("walletTopupForm").hidden) $("walletTopupAmount").focus();
     });
-    $("walletTopupCancel").addEventListener("click", () => { $("walletTopupForm").hidden = true; });
-    $("walletTopupCreate").addEventListener("click", createTopup);
+    $("walletTopupCancel").addEventListener("click", () => {
+      $("walletTopupForm").hidden = true;
+      setMessage("");
+    });
+    $("walletTopupCreate").addEventListener("click", createSbpPayment);
     await refresh();
   }
+
   const dashboard = $("dashboard");
   if (dashboard && !dashboard.hidden) initialize();
   if (dashboard && "MutationObserver" in window) {
-    new MutationObserver(() => { if (!dashboard.hidden) initialize(); })
-      .observe(dashboard, { attributes: true, attributeFilter: ["hidden"] });
+    new MutationObserver(() => {
+      if (!dashboard.hidden) initialize();
+    }).observe(dashboard, { attributes: true, attributeFilter: ["hidden"] });
   }
-  window.addEventListener("focus", () => { if (dashboard && !dashboard.hidden) refresh(); });
+  window.addEventListener("focus", () => {
+    if (dashboard && !dashboard.hidden) refresh();
+  });
 })();
