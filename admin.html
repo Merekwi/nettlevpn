@@ -168,6 +168,17 @@
       </section>
 
       <section class="app-panel admin-vpn-panel">
+        <div class="admin-table-heading"><div><h2>Push-уведомления Android</h2><p>Firebase Cloud Messaging отправляет уведомления администраторам о новых сообщениях в поддержке. Секрет Service Account шифруется сервером и не возвращается в браузер.</p></div><span class="status-label" id="mobilePushStatus">Не настроено</span></div>
+        <form id="mobilePushConfigForm" class="management-form">
+          <label>Firebase Project ID<input id="firebaseProjectId" required maxlength="128" placeholder="my-firebase-project"></label>
+          <label>Firebase Service Account JSON<textarea id="firebaseServiceAccountJson" rows="8" maxlength="30000" spellcheck="false" placeholder='Вставь полный JSON ключа Service Account из Firebase / Google Cloud. Приватный ключ хранится зашифрованным на сервере.'></textarea></label>
+          <div class="management-form-action"><button type="submit" class="button button-primary" id="mobilePushSave">Сохранить Firebase и проверить доступ</button></div>
+        </form>
+        <p class="admin-form-hint">Нужен Service Account с ролью Firebase Cloud Messaging Admin и включённым Firebase Cloud Messaging API. В приложении также должен быть файл google-services.json того же проекта.</p>
+        <p class="admin-message" id="mobilePushMessage" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="app-panel admin-vpn-panel">
         <div class="admin-table-heading"><div><h2>Telegram-бот NettleVPN</h2><p>Один бот для Mini App, покупки подписки, баланса и поддержки. Создай отдельного бота через @BotFather. Не используй Nettle Verify.</p></div><span class="status-label" id="supportBotStatus">Не настроен</span></div>
         <form id="supportBotForm" class="management-form management-bot-form">
           <label>Имя бота<input id="supportBotUsername" required maxlength="64" placeholder="my_nettlevpn_bot"></label>
@@ -185,7 +196,7 @@
   </main>
   <script src="./admin.js?v=6" defer></script>
   <script src="./admin-vpn.js?v=6" defer></script>
-  <script src="./admin-extras.js?v=4" defer></script>
+  <script src="./admin-extras.js?v=5" defer></script>
 <script src="./motion.js?v=1" defer></script>
 </body>
 </html>
