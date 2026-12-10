@@ -7,7 +7,7 @@
     { key: "vpn", href: "./connections.html", label: "VPN-ключ", icon: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-3 3 3 3m-6 0 3 3"/>' },
     { key: "legal", href: "./legal.html", label: "Документы", icon: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h5M9 12h7M9 16h7"/>' }
   ];
-  const path = location.pathname.replace(/\\/+$/, "") || "/";
+  const path = location.pathname;
   const current = path.endsWith("/store.html") ? "store"
     : path.endsWith("/app.html") ? "account"
     : path.endsWith("/connections.html") ? "vpn"
