@@ -64,8 +64,17 @@
         </div>
         <div class="wallet-topup-form" id="walletTopupForm" hidden>
           <label for="walletTopupAmount">Сумма пополнения, ₽</label>
-          <input id="walletTopupAmount" type="number" min="100" max="50000" step="1" value="500">
-          <p>Оплата откроется на защищённой странице платёжного сервиса. Баланс обновится автоматически после подтверждения СБП.</p>
+          <div class="wallet-amount-field">
+            <input id="walletTopupAmount" type="number" min="100" max="50000" step="1" value="500" inputmode="numeric">
+            <span>₽</span>
+          </div>
+          <div class="wallet-amount-presets" aria-label="Быстрый выбор суммы">
+            <button type="button" data-wallet-amount="149" aria-pressed="false">149 ₽</button>
+            <button type="button" data-wallet-amount="300" aria-pressed="false">300 ₽</button>
+            <button type="button" data-wallet-amount="500" aria-pressed="true">500 ₽</button>
+            <button type="button" data-wallet-amount="1000" aria-pressed="false">1 000 ₽</button>
+          </div>
+          <p class="wallet-payment-note">Оплата откроется на защищённой странице платёжного сервиса. Баланс обновится автоматически после подтверждения СБП.</p>
           <div class="wallet-form-actions">
             <button type="button" class="button button-primary" id="walletTopupCreate">Оплатить через СБП</button>
             <button type="button" class="button button-secondary" id="walletTopupCancel">Отмена</button>
