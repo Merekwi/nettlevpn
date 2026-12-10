@@ -108,7 +108,7 @@
     info.append(
       make("div", "eyebrow", "ПОДПИСКА PERSONAL"),
       make("h2", "", product.title || "Personal"),
-      make("p", "", product.description || "VPN-доступ с персональными ключами для выбранного количества устройств.")
+      make("p", "", product.description || "Одна ссылка подписки для всех устройств. Happ автоматически учитывает занятые слоты.")
     );
 
     const features = make("div", "store-product-features");
@@ -162,7 +162,7 @@
     totalLabel.append(make("small", "", "Стоимость подписки"));
     const amount = make("strong", "", rubles(quoteKopecks()));
     amount.id = "storeQuote";
-    totalLabel.append(amount, make("small", "store-config-monthly", rubles(quoteDetails().monthly) + " в месяц без скидки за срок"));
+    totalLabel.append(amount, make("small", "store-config-monthly", rubles(quoteDetails().averageMonthly) + " в месяц с учётом скидки за срок"));
     total.append(totalLabel, make("small", "", "итог за выбранный срок"));
 
     
