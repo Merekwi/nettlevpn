@@ -48,3 +48,5 @@
 .support-login h2{margin:0 0 8px}
 .support-login p{color:var(--muted,#66746c);line-height:1.6}
 @media(max-width:760px){.support-shell{width:min(100% - 22px,620px);padding-top:12px}.support-layout{grid-template-columns:1fr}.support-list-panel{order:2}.support-chat-panel{order:1}.support-ticket-list{max-height:290px}.support-toolbar{align-items:flex-start;flex-direction:column}.support-compose-footer{align-items:stretch;flex-direction:column}.support-compose-footer .button{width:100%}.support-reply-form{grid-template-columns:1fr}.support-message{max-width:96%}.support-footer{align-items:flex-start;flex-direction:column}}
+
+.support-message.assistant{background:#f4f7ff;border-color:#dbe4fa}
