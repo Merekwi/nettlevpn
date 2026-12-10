@@ -62,7 +62,7 @@
     sub.append(
       node("strong", "", "Personal · подписка активна"),
       node("p", "section-copy", "Действует до " + formatDate(data.subscription.expires_at)),
-      node("p", "vpn-device-count", "Занято слотов: " + active + " из " + limit)
+      node("p", "vpn-device-count", "Занято слотов: " + active + " из " + limit + " · свободно: " + Math.max(0, limit - active))
     );
 
     const progress = document.createElement("div");
