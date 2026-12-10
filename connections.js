@@ -118,7 +118,11 @@
         const actions = node("div", "connection-actions");
         const remove = node("button", "vpn-mini-button danger", "Освободить слот");
         remove.type = "button";
-        remove.addEventListener("click", () => {\n          if (window.confirm("Освободить слот для этого устройства? Его HWID будет отклоняться при следующих обновлениях подписки.")) revokeDevice(device.id, remove);\n        });
+        remove.addEventListener("click", () => {
+          if (window.confirm("Освободить слот для этого устройства? Его HWID будет отклоняться при следующих обновлениях подписки.")) {
+            revokeDevice(device.id, remove);
+          }
+        });
         actions.append(remove);
         row.append(actions);
       }
