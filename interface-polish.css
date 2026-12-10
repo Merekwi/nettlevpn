@@ -1,0 +1,13 @@
+:root{--ui-ink:#24352b;--ui-muted:#6d7b71;--ui-line:#dfe7e0;--ui-green:#2d7653;--ui-green-hover:#246547}
+.button,.text-button,.vpn-mini-button,.text-link{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
+.button{border-radius:13px;font-weight:750;letter-spacing:-.01em}
+.button-primary{background:var(--ui-green);border:1px solid var(--ui-green);color:#fff;box-shadow:0 3px 9px rgba(35,91,61,.12)}
+.button-primary:hover:not(:disabled){background:var(--ui-green-hover);border-color:var(--ui-green-hover);box-shadow:0 5px 12px rgba(35,91,61,.15);transform:translateY(-1px)}
+.button-secondary{border:1px solid var(--ui-line);background:#fff;color:var(--ui-ink)}
+.button-secondary:hover:not(:disabled){background:#f4f8f4;border-color:#b9cbbd}
+.button:active:not(:disabled),.text-button:active:not(:disabled),.vpn-mini-button:active:not(:disabled){transform:translateY(1px) scale(.99);box-shadow:none}
+.button:disabled{opacity:.52;cursor:not-allowed;box-shadow:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(66,132,91,.25);outline-offset:2px}
+input,select,textarea{accent-color:var(--ui-green)}
+.site-header a,.app-header a,.site-footer a,.app-footer a{text-underline-offset:3px}
+.text-link:hover{color:var(--ui-green-hover)}
