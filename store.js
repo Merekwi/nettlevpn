@@ -1,130 +1,353 @@
 (() => {
   "use strict";
+
   const API = "https://api.nettlegroup.space";
   const $ = id => document.getElementById(id);
-  let authenticated = false;
-  let products = [];
+  const state = {
+    authenticated: false,
+    catalog: null,
+    product: null,
+    deviceCount: 4,
+    months: 1,
+    purchaseEnabled: false,
+    documentsLoaded: false,
+    busy: false
+  };
 
   async function api(path, options = {}) {
     const headers = { Accept: "application/json", ...(options.headers || {}) };
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
     const response = await fetch(API + path, {
-      method: options.method || "GET", credentials: "include", mode: "cors", cache: "no-store",
-      headers, body: options.body
+      method: options.method || "GET",
+      credentials: "include",
+      mode: "cors",
+      cache: "no-store",
+      headers,
+      body: options.body
     });
     let data = {};
     try { data = await response.json(); } catch (_) {}
     if (!response.ok) {
       const error = new Error(data.error || ("HTTP " + response.status));
+      error.status = response.status;
       error.data = data;
       throw error;
     }
     return data;
   }
+
   function rubles(kopecks) {
-    return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(Number(kopecks || 0) / 100);
+    const value = Number(kopecks || 0);
+    return new Intl.NumberFormat("ru-RU", {
+      minimumFractionDigits: value % 100 ? 2 : 0,
+      maximumFractionDigits: 2
+    }).format(value / 100) + " ₽";
   }
-  function message(text, error = false) {
+
+  function monthLabel(value) {
+    if (value === 1) return "1 месяц";
+    if (value === 3) return "3 месяца";
+    return value + " месяцев";
+  }
+
+  function showMessage(text, error = false) {
     const node = $("storeMessage");
     node.textContent = text || "";
     node.classList.toggle("error", !!error);
   }
-  function render(productsData) {
+
+  function showCheckoutMessage(text, error = false) {
+    const node = $("checkoutStatus");
+    node.textContent = text || "";
+    node.classList.toggle("error", !!error);
+  }
+
+  function make(tag, className, value) {
+    const item = document.createElement(tag);
+    if (className) item.className = className;
+    if (value !== undefined) item.textContent = value;
+    return item;
+  }
+
+  function quoteKopecks() {
+    const base = Number(state.product?.price_kopecks || 0);
+    const baseDevices = Number(state.catalog?.subscriptionOptions?.baseDevices || 4);
+    return Math.round(base * state.deviceCount * state.months / baseDevices);
+  }
+
+  function renderProduct() {
     const root = $("storeProducts");
     root.replaceChildren();
-    if (!products.length) {
-      const empty = document.createElement("p");
-      empty.className = "section-copy";
-      empty.textContent = "Сейчас нет доступных товаров.";
-      root.append(empty);
+    const product = state.product;
+    if (!product) {
+      root.append(make("p", "section-copy", "Сейчас нет доступных товаров."));
       return;
     }
-    const locationInfo = (productsData.locations || []).find(item => item.slug === "nl-amsterdam");
-    products.forEach(product => {
-      const card = document.createElement("article");
-      card.className = "store-product";
-      const info = document.createElement("div");
-      const eyebrow = document.createElement("div");
-      eyebrow.className = "eyebrow";
-      eyebrow.textContent = "ПОДПИСКА";
-      const title = document.createElement("h2");
-      title.textContent = product.title;
-      const description = document.createElement("p");
-      description.textContent = product.description || "Подписка NettleVPN.";
-      const featureList = document.createElement("div");
-      featureList.className = "store-product-features";
-      [
-        (Number(product.duration_days) || 30) + " дней",
-        "до 4 устройств",
-        locationInfo ? locationInfo.country_name + " · " + locationInfo.city : "Нидерланды · Амстердам",
-        "VLESS для Happ"
-      ].forEach(value => {
-        const feature = document.createElement("span");
-        feature.className = "store-feature";
-        feature.textContent = value;
-        featureList.append(feature);
-      });
-      info.append(eyebrow, title, description, featureList);
 
-      const buy = document.createElement("div");
-      buy.className = "store-buy";
-      const price = document.createElement("div");
-      price.className = "store-price";
-      price.textContent = rubles(product.price_kopecks) + " ₽";
-      const per = document.createElement("small");
-      per.textContent = " / " + (Number(product.duration_days) || 30) + " дней";
-      price.append(per);
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "button button-primary";
-      const available = !!productsData.purchaseEnabled;
-      button.disabled = authenticated && !available;
-      button.textContent = !authenticated ? "Войти для покупки" : available ? "Купить за баланс" : "Сервер не подключён";
-      button.addEventListener("click", () => authenticated ? purchase(product, button) : window.location.assign("./app.html"));
-      buy.append(price, button);
-      card.append(info, buy);
-      root.append(card);
+    const card = make("article", "store-product-customizable");
+    const info = make("div", "store-product-main");
+    info.append(
+      make("div", "eyebrow", "ПОДПИСКА PERSONAL"),
+      make("h2", "", product.title || "Personal"),
+      make("p", "", product.description || "VPN-доступ с персональными ключами для выбранного количества устройств.")
+    );
+
+    const features = make("div", "store-product-features");
+    [
+      "Нидерланды · Амстердам",
+      "VLESS для Happ",
+      "Отдельный ключ на каждое место"
+    ].forEach(value => features.append(make("span", "store-feature", value)));
+    info.append(features);
+
+    const config = make("div", "store-config");
+    const grid = make("div", "store-config-grid");
+
+    const deviceField = make("label", "store-config-field");
+    deviceField.append(make("span", "", "Количество устройств"));
+    const deviceSelect = make("select", "");
+    deviceSelect.id = "storeDeviceCount";
+    const deviceOptions = state.catalog?.subscriptionOptions?.deviceOptions || [1, 2, 3, 4];
+    deviceOptions.forEach(count => {
+      const option = make("option", "", count + (count === 1 ? " устройство" : count < 5 ? " устройства" : " устройств"));
+      option.value = String(count);
+      option.selected = Number(count) === state.deviceCount;
+      deviceSelect.append(option);
     });
+    deviceSelect.addEventListener("change", () => {
+      state.deviceCount = Number(deviceSelect.value);
+      updateQuote();
+    });
+    deviceField.append(deviceSelect);
+
+    const monthField = make("label", "store-config-field");
+    monthField.append(make("span", "", "Срок подписки"));
+    const monthSelect = make("select", "");
+    monthSelect.id = "storeMonths";
+    const monthOptions = state.catalog?.subscriptionOptions?.monthOptions || [1, 3, 6, 12];
+    monthOptions.forEach(months => {
+      const option = make("option", "", monthLabel(Number(months)));
+      option.value = String(months);
+      option.selected = Number(months) === state.months;
+      monthSelect.append(option);
+    });
+    monthSelect.addEventListener("change", () => {
+      state.months = Number(monthSelect.value);
+      updateQuote();
+    });
+    monthField.append(monthSelect);
+
+    grid.append(deviceField, monthField);
+    const total = make("div", "store-config-total");
+    const totalLabel = make("div");
+    totalLabel.append(make("small", "", "Стоимость подписки"));
+    const amount = make("strong", "", rubles(quoteKopecks()));
+    amount.id = "storeQuote";
+    totalLabel.append(amount);
+    total.append(totalLabel, make("small", "", "итог за выбранный срок"));
+
+    const baseDevices = Number(state.catalog?.subscriptionOptions?.baseDevices || 4);
+    const baseNote = make(
+      "p",
+      "store-config-base",
+      "Базовая цена: " + rubles(product.price_kopecks) + " за " + baseDevices +
+      " устройства на 1 месяц. Сумма рассчитывается пропорционально числу устройств и месяцев. Скидки за срок пока не применяются."
+    );
+    const continueButton = make("button", "button button-primary", "Продолжить к оплате");
+    continueButton.type = "button";
+    continueButton.addEventListener("click", openCheckout);
+
+    config.append(grid, total, baseNote, continueButton);
+    card.append(info, config);
+    root.append(card);
   }
+
+  function updateQuote() {
+    const amount = $("storeQuote");
+    if (amount) amount.textContent = rubles(quoteKopecks());
+    updateCheckoutSummary();
+  }
+
+  function addSummaryItem(root, label, value) {
+    const item = make("div", "checkout-summary-item");
+    item.append(make("span", "", label), make("strong", "", value));
+    root.append(item);
+  }
+
+  function updateCheckoutSummary() {
+    if (!$("checkoutSummary") || !state.product) return;
+    const root = $("checkoutSummary");
+    root.replaceChildren();
+    addSummaryItem(root, "Тариф", state.product.title || "Personal");
+    addSummaryItem(root, "Устройства", String(state.deviceCount));
+    addSummaryItem(root, "Срок", monthLabel(state.months));
+    $("checkoutTotal").textContent = rubles(quoteKopecks());
+    updatePayAvailability();
+  }
+
+  async function loadLegalDocuments() {
+    if (state.documentsLoaded) return;
+    const root = $("checkoutDocuments");
+    root.replaceChildren(make("p", "vpn-muted", "Загружаем документы…"));
+    const sections = [
+      ["agreement", "Пользовательское соглашение"],
+      ["offer", "Общие условия доступа и оплаты"],
+      ["privacy", "Политика конфиденциальности"],
+      ["consent", "Согласие на обработку персональных данных"],
+      ["refunds", "Оплата и возвраты"],
+      ["rules", "Правила использования"]
+    ];
+    try {
+      const response = await fetch("./legal.html", { cache: "no-store" });
+      if (!response.ok) throw new Error("Не удалось загрузить документы.");
+      const source = new DOMParser().parseFromString(await response.text(), "text/html");
+      root.replaceChildren();
+      sections.forEach(([id, title]) => {
+        const original = source.getElementById(id);
+        if (!original) return;
+        const details = make("details", "checkout-document");
+        const summary = make("summary", "", title);
+        const content = make("div", "checkout-document-content");
+        content.append(document.importNode(original, true));
+        details.append(summary, content);
+        root.append(details);
+      });
+      if (!root.childElementCount) throw new Error("В документах не найдены разделы.");
+      state.documentsLoaded = true;
+    } catch (error) {
+      root.replaceChildren(make("p", "checkout-status error", error.message));
+      throw error;
+    }
+  }
+
+  function updatePayAvailability() {
+    const button = $("checkoutPay");
+    if (!button) return;
+    const terms = $("checkoutTerms")?.checked === true;
+    const consent = $("checkoutPrivacy")?.checked === true;
+    const available = state.purchaseEnabled;
+    const canPay = state.authenticated && available && terms && consent && state.documentsLoaded && !state.busy;
+    button.disabled = !canPay;
+
+    const note = $("checkoutAvailability");
+    if (!available) {
+      note.hidden = false;
+      note.textContent = "Покупка пока недоступна: VPN-сервер ещё не подключён и не прошёл проверку.";
+    } else if (!state.authenticated) {
+      note.hidden = false;
+      note.textContent = "Войди в аккаунт Nettle Verify, чтобы оплатить заказ.";
+    } else {
+      note.hidden = true;
+      note.textContent = "";
+    }
+  }
+
+  async function openCheckout() {
+    $("checkoutPanel").hidden = false;
+    $("checkoutTerms").checked = false;
+    $("checkoutPrivacy").checked = false;
+    $("storeLogin").hidden = state.authenticated;
+    updateCheckoutSummary();
+    showCheckoutMessage("");
+    updatePayAvailability();
+    $("checkoutPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    try {
+      await loadLegalDocuments();
+      updatePayAvailability();
+    } catch (error) {
+      showCheckoutMessage(error.message, true);
+    }
+  }
+
   async function loadBalance() {
     try {
       const data = await api("/api/wallet");
-      $("storeBalance").textContent = "Баланс: " + rubles(data.balanceKopecks) + " ₽";
+      $("storeBalance").textContent = "Баланс: " + rubles(data.balanceKopecks);
+      return Number(data.balanceKopecks);
     } catch (error) {
-      if (error.message !== "authentication_required") message("Не удалось загрузить баланс: " + error.message, true);
+      if (error.message !== "authentication_required") showMessage("Не удалось загрузить баланс: " + error.message, true);
+      return null;
     }
   }
-  async function purchase(product, button) {
-    button.disabled = true;
-    message("Проводим покупку…");
+
+  function showSuccess(result) {
+    $("checkoutPay").disabled = true;
+    const currentBalance = result.balanceKopecks;
+    if (currentBalance != null) $("storeBalance").textContent = "Баланс: " + rubles(currentBalance);
+    const notice = make("div", "checkout-success");
+    notice.append(
+      make("strong", "", "Подписка активирована."),
+      make("p", "", "Выдано отдельных ключей: " + (result.config?.devices?.length || state.deviceCount) +
+        ". Срок действия до " + new Date(result.purchase.grant.expires_at).toLocaleDateString("ru-RU") + ".")
+    );
+    const link = make("a", "", "Открыть VPN-ключи");
+    link.href = "./connections.html";
+    notice.append(link);
+    $("checkoutStatus").replaceChildren(notice);
+    $("checkoutStatus").classList.remove("error");
+  }
+
+  async function pay() {
+    if (state.busy) return;
+    if (!state.authenticated) {
+      $("storeLogin").hidden = false;
+      showCheckoutMessage("Сначала войди в аккаунт Nettle Verify.", true);
+      return;
+    }
+    if (!$("checkoutTerms").checked) {
+      showCheckoutMessage("Подтверди принятие пользовательского соглашения и общих условий.", true);
+      return;
+    }
+    if (!$("checkoutPrivacy").checked) {
+      showCheckoutMessage("Для продолжения требуется отдельное согласие на обработку персональных данных.", true);
+      return;
+    }
+    if (!state.purchaseEnabled) {
+      showCheckoutMessage("Сервер пока не подключён. Оплата отключена.", true);
+      return;
+    }
+
+    state.busy = true;
+    const button = $("checkoutPay");
+    button.textContent = "Проверяем заказ…";
+    updatePayAvailability();
+    showCheckoutMessage("Проверяем баланс и подготавливаем выбранные ключи…");
     try {
       const result = await api("/api/store/purchase", {
         method: "POST",
-        body: JSON.stringify({ serviceId: Number(product.id) })
+        body: JSON.stringify({
+          serviceId: Number(state.product.id),
+          deviceCount: state.deviceCount,
+          months: state.months,
+          termsAccepted: true,
+          personalDataConsent: true
+        })
       });
-      $("storeBalance").textContent = "Баланс: " + rubles(result.balanceKopecks) + " ₽";
-      message("Подписка " + product.title + " активна до " + new Date(result.purchase.grant.expires_at).toLocaleDateString("ru-RU") + ". VLESS-ключ уже доступен в личном кабинете для импорта в Happ.");
-      const link = document.createElement("a");
-      link.href = "./app.html#vpnConfigPanel";
-      link.textContent = "Открыть ключ в кабинете";
-      const wrapper = $("storeMessage");
-      wrapper.append(document.createTextNode(" "), link);
+      showSuccess(result);
+      await loadBalance();
     } catch (error) {
       const errors = {
         insufficient_balance: "Недостаточно средств на балансе. Пополни его в личном кабинете.",
-        permanent_subscription_already_active: "У тебя уже есть бессрочная активная подписка.",
-        product_not_found: "Товар больше недоступен.",
-        vpn_provider_not_configured: "VPN-сервер ещё не подключён. Покупка временно недоступна.",
-        vpn_location_not_ready: "Локация пока не готова к подключениям."
+        permanent_subscription_already_active: "У аккаунта уже есть бессрочная активная подписка.",
+        product_not_found: "Этот тариф больше недоступен.",
+        vpn_provider_not_configured: "VPN-сервер ещё не подключён. Деньги не списаны.",
+        vpn_location_not_ready: "Локация пока не готова. Деньги не списаны.",
+        invalid_device_count: "Выбрано недопустимое количество устройств.",
+        invalid_subscription_term: "Выбран недопустимый срок подписки.",
+        terms_acceptance_required: "Не подтверждено пользовательское соглашение.",
+        personal_data_consent_required: "Не получено отдельное согласие на обработку персональных данных."
       };
-      message(errors[error.message] || error.message, true);
+      showCheckoutMessage(errors[error.message] || error.message, true);
       if (error.message === "insufficient_balance") {
-        const link = document.createElement("a");
+        const link = make("a", "", "Пополнить баланс");
         link.href = "./app.html#walletPanel";
-        link.textContent = "Пополнить баланс";
-        $("storeMessage").append(document.createTextNode(" "), link);
+        $("checkoutStatus").append(document.createTextNode(" "), link);
       }
-    } finally { button.disabled = false; }
+    } finally {
+      state.busy = false;
+      button.textContent = "Оплатить";
+      updatePayAvailability();
+    }
   }
 
   async function initialize() {
@@ -133,18 +356,30 @@
         api("/api/session"),
         api("/api/store/products")
       ]);
-      authenticated = !!(session.authenticated && session.user);
-      products = catalog.products || [];
-      $("storeLogin").hidden = authenticated;
-      if (authenticated) await loadBalance();
+      state.authenticated = !!(session.authenticated && session.user);
+      state.catalog = catalog;
+      state.product = (catalog.products || [])[0] || null;
+      state.purchaseEnabled = !!catalog.purchaseEnabled;
+      $("storeLogin").hidden = state.authenticated;
+      if (state.authenticated) await loadBalance();
       else $("storeBalance").textContent = "Войди для просмотра баланса";
-      render(catalog);
-      if (!catalog.purchaseEnabled) {
-        message("Сервер Marzban ещё не подключён администратором. Покупка станет доступна после проверки VPN-сервера.", true);
+      renderProduct();
+      if (!state.purchaseEnabled) {
+        showMessage("Сервер Marzban ещё не подключён. Конфигуратор доступен, но оформление и списание средств пока отключены.", true);
       }
     } catch (error) {
-      message("Не удалось загрузить магазин: " + error.message, true);
+      showMessage("Не удалось загрузить магазин: " + error.message, true);
+      $("storeProducts").replaceChildren(make("p", "store-message error", "Каталог временно недоступен."));
     }
   }
+
+  $("checkoutBack").addEventListener("click", () => {
+    $("checkoutPanel").hidden = true;
+    $("storeProducts").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("checkoutTerms").addEventListener("change", updatePayAvailability);
+  $("checkoutPrivacy").addEventListener("change", updatePayAvailability);
+  $("checkoutPay").addEventListener("click", pay);
+
   initialize();
 })();
