@@ -20,101 +20,125 @@
     return data;
   }
 
+  function node(tag, className, value) {
+    const item = document.createElement(tag);
+    if (className) item.className = className;
+    if (value !== undefined) item.textContent = value;
+    return item;
+  }
+
   function message(text, error = false) {
     $("connectionsMessage").textContent = text || "";
     $("connectionsMessage").classList.toggle("error", !!error);
   }
 
-  function add(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
+  function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("ru-RU") + " " +
+      date.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
   }
 
   function render(data) {
     const sub = $("connectionsSubscription");
-    sub.replaceChildren();
     const list = $("connectionsList");
+    sub.replaceChildren();
     list.replaceChildren();
 
-    if (data.subscription) {
-      const activeKeys = (data.devices || []).filter(device =>
-        device.access_status === "active" &&
-        typeof device.device_key === "string" &&
-        device.device_key.toLowerCase().startsWith("vless://")
-      );
+    if (!data.subscription) {
       sub.append(
-        add("strong", "", "Personal · подписка активна"),
-        add("p", "section-copy", "Действует до " +
-          new Date(data.subscription.expires_at).toLocaleDateString("ru-RU") +
-          " · мест в подписке: " + Number(data.deviceLimit || 4)),
-        add("p", "vpn-muted", "Выдано активных ключей: " + activeKeys.length +
-          ". Для каждого устройства используй отдельный ключ.")
+        node("strong", "", "Активной подписки нет"),
+        node("p", "section-copy", "Настрой количество устройств и срок подписки в магазине.")
       );
-    } else {
-      sub.append(
-        add("strong", "", "Активной подписки нет"),
-        add("p", "section-copy", "Настрой количество устройств и срок подписки в магазине.")
-      );
-      const link = add("a", "button button-primary", "Настроить подписку");
+      const link = node("a", "button button-primary", "Настроить подписку");
       link.href = "./store.html";
       sub.append(link);
+      list.append(node("p", "vpn-muted", "Зарегистрированные устройства появятся здесь после добавления ссылки в Happ."));
+      return;
     }
 
-    const devices = data.devices || [];
+    const active = Number(data.devicesUsed || 0);
+    const limit = Number(data.deviceLimit || data.subscription.device_limit || 1);
+    sub.append(
+      node("strong", "", "Personal · подписка активна"),
+      node("p", "section-copy", "Действует до " + formatDate(data.subscription.expires_at)),
+      node("p", "vpn-device-count", "Занято слотов: " + active + " из " + limit)
+    );
+
+    const progress = document.createElement("div");
+    progress.className = "vpn-device-progress";
+    const bar = document.createElement("span");
+    bar.style.width = (limit > 0 ? Math.min(100, active / limit * 100) : 0) + "%";
+    progress.append(bar);
+    sub.append(progress);
+
+    if (data.subscriptionUrl) {
+      const card = node("div", "vpn-subscription-link-card");
+      card.append(
+        node("strong", "", "Одна ссылка подписки для всех устройств"),
+        node("p", "vpn-muted", "Добавь её в Happ как ссылку подписки. Happ отправит идентификатор устройства, и NettleVPN автоматически займёт один слот.")
+      );
+      const url = node("code", "vpn-subscription-url", data.subscriptionUrl);
+      const copy = node("button", "button button-primary", "Копировать ссылку");
+      copy.type = "button";
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(data.subscriptionUrl);
+          copy.textContent = "Скопировано";
+          window.setTimeout(() => { copy.textContent = "Копировать ссылку"; }, 1800);
+        } catch (_) {
+          message("Не удалось скопировать ссылку. Выдели её и скопируй вручную.", true);
+        }
+      });
+      card.append(url, copy);
+      sub.append(card);
+    } else {
+      sub.append(node("p", "vpn-feedback error", "Ссылка подписки ещё не создана. Проверь подключение VPN-сервера."));
+    }
+
+    const devices = data.registeredDevices || [];
     if (!devices.length) {
-      list.append(add("p", "vpn-muted", "Ключи появятся здесь после оформления подписки и подключения VPN-сервера."));
+      list.append(node("p", "vpn-muted", "Пока нет зарегистрированных устройств. Добавь ссылку подписки в Happ на первом устройстве."));
       return;
     }
 
     devices.forEach(device => {
-      const row = add("article", "connection-item");
-      const main = add("div", "connection-main");
-      const state = device.access_status || device.status;
-      const stateText = ({
-        active: "Ключ активен",
-        revoked: "Отключён",
-        subscription_expired: "Подписка закончилась",
-        not_provisioned: "Ключ не создан"
-      })[state] || "Недоступен";
-
+      const row = node("article", "connection-item");
+      const main = node("div", "connection-main");
+      const isActive = device.status === "active";
+      const title = device.device_model || device.device_os || "Устройство Happ";
       main.append(
-        add("strong", "", device.device_name || "Устройство"),
-        add("small", "", (device.country_name || "Нидерланды") + " · " +
-          (device.city || "Амстердам") + " · " + stateText)
+        node("strong", "", title),
+        node("small", "", [device.device_os, device.os_version].filter(Boolean).join(" · ") || "Happ"),
+        node("small", "", (isActive ? "Слот занят" : "Слот освобождён") +
+          " · последнее обращение: " + formatDate(device.last_seen_at))
       );
-
-      if (device.device_key && state === "active") {
-        main.append(
-          add("small", "", "Персональный VLESS-ключ:"),
-          add("code", "connection-key", device.device_key)
-        );
-      }
-
       row.append(main);
-      const actions = add("div", "connection-actions");
-      if (device.device_key && state === "active") {
-        const copy = add("button", "vpn-mini-button", "Копировать");
-        copy.type = "button";
-        copy.addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(device.device_key);
-            copy.textContent = "Скопировано";
-            window.setTimeout(() => { copy.textContent = "Копировать"; }, 1800);
-          } catch (_) {
-            message("Браузер не разрешил копирование. Выдели ключ и скопируй вручную.", true);
-          }
-        });
-        actions.append(copy);
-        const revoke = add("button", "vpn-mini-button danger", "Отключить");
-        revoke.type = "button";
-        revoke.addEventListener("click", () => revokeDevice(device.id));
-        actions.append(revoke);
+      if (isActive) {
+        const actions = node("div", "connection-actions");
+        const remove = node("button", "vpn-mini-button danger", "Освободить слот");
+        remove.type = "button";
+        remove.addEventListener("click", () => revokeDevice(device.id, remove));
+        actions.append(remove);
+        row.append(actions);
       }
-      if (actions.childNodes.length) row.append(actions);
       list.append(row);
     });
+  }
+
+  async function revokeDevice(id, button) {
+    button.disabled = true;
+    try {
+      await api("/api/vpn/subscription-devices/revoke", {
+        method: "POST",
+        body: JSON.stringify({ deviceId: Number(id) })
+      });
+      message("Слот освобождён. Это устройство больше не сможет обновить подписку.");
+      await load();
+    } catch (error) {
+      button.disabled = false;
+      message(error.message || "Не удалось освободить слот.", true);
+    }
   }
 
   async function load() {
@@ -122,29 +146,17 @@
       const session = await api("/api/session");
       if (!session.authenticated) {
         message("Сначала войди в аккаунт Nettle Verify.");
-        const link = add("a", "button button-primary", "Войти");
+        const link = node("a", "button button-primary", "Войти");
         link.href = "./app.html";
         $("connectionsMessage").append(document.createTextNode(" "), link);
         return;
       }
       render(await api("/api/vpn/dashboard"));
     } catch (error) {
-      message(error.message || "Не удалось загрузить VPN-ключи.", true);
-    }
-  }
-
-  async function revokeDevice(id) {
-    try {
-      await api("/api/vpn/devices/revoke", {
-        method: "POST",
-        body: JSON.stringify({ deviceId: Number(id) })
-      });
-      message("Ключ отключён на VPN-сервере.");
-      await load();
-    } catch (error) {
-      message(error.message || "Не удалось отключить ключ.", true);
+      message(error.message || "Не удалось загрузить подписку.", true);
     }
   }
 
   load();
+  window.addEventListener("focus", load);
 })();
