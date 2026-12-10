@@ -3,10 +3,6 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
-if (file("google-services.json").exists()) {
-    apply(plugin = "com.google.gms.google-services")
-}
-
 android {
     namespace = "space.nettlegroup.vpnadmin"
     compileSdk = 36
@@ -17,7 +13,6 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
-        buildConfigField("boolean", "FCM_CONFIGURED", file("google-services.json").exists().toString())
     }
 
     buildFeatures {
