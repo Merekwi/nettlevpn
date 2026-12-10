@@ -168,13 +168,13 @@
       </section>
 
       <section class="app-panel admin-vpn-panel">
-        <div class="admin-table-heading"><div><h2>Telegram-бот поддержки</h2><p>Создай отдельного бота через @BotFather. Не используй бота Nettle Verify: у него другой вебхук.</p></div><span class="status-label" id="supportBotStatus">Не настроен</span></div>
+        <div class="admin-table-heading"><div><h2>Telegram-бот NettleVPN</h2><p>Один бот для Mini App, покупки подписки, баланса и поддержки. Создай отдельного бота через @BotFather. Не используй Nettle Verify.</p></div><span class="status-label" id="supportBotStatus">Не настроен</span></div>
         <form id="supportBotForm" class="management-form management-bot-form">
-          <label>Имя бота<input id="supportBotUsername" required maxlength="64" placeholder="my_nettlevpn_support_bot"></label>
+          <label>Имя бота<input id="supportBotUsername" required maxlength="64" placeholder="my_nettlevpn_bot"></label>
           <label>Токен бота<input id="supportBotToken" type="password" required maxlength="200" autocomplete="new-password" placeholder="Токен из BotFather"></label>
           <div class="management-form-action"><button type="submit" class="button button-primary" id="supportBotSave">Подключить и проверить бота</button></div>
         </form>
-        <p class="admin-form-hint">Токен шифруется на сервере и не возвращается в браузер. Сервис сам установит webhook на API и сохранит только хеш проверочного секрета.</p>
+        <p class="admin-form-hint">Токен шифруется на сервере и не возвращается в браузер. Сервис установит webhook, команды бота и кнопку «Открыть NettleVPN» в меню Telegram.</p>
         <p class="admin-message" id="supportBotMessage" role="status" aria-live="polite"></p>
       </section>
     </div>
