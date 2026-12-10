@@ -11,7 +11,6 @@
   const current = path.endsWith("/store.html") ? "store"
     : path.endsWith("/app.html") ? "account"
     : path.endsWith("/connections.html") ? "vpn"
-    : path.endsWith("/legal.html") ? "legal"
     : "home";
   const nav = document.createElement("nav");
   nav.className = "bottom-nav";
