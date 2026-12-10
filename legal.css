@@ -1,0 +1,62 @@
+.legal-shell { padding-bottom: 28px; }
+.legal-draft-notice {
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border: 1px solid #e6dfc9;
+  border-radius: 12px;
+  background: #fbfaf6;
+  color: #665c42;
+}
+.legal-draft-notice strong { display: block; font-size: 12px; }
+.legal-draft-notice p { margin: 7px 0 0; font-size: 10px; line-height: 1.7; }
+.legal-index {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  margin: 0 0 18px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(255,255,255,.96);
+  scrollbar-width: thin;
+}
+.legal-index a {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+  background: #fff;
+  font-size: 9px;
+  font-weight: 700;
+}
+.legal-index a:hover { color: var(--green); border-color: #b9cbbf; background: #fbfdfb; }
+.legal-document {
+  scroll-margin-top: 85px;
+  margin: 0 0 14px;
+  padding: 24px 25px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.legal-kicker { color: var(--green); font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.legal-document h2 { margin: 7px 0 5px; font-size: clamp(19px, 3vw, 24px); letter-spacing: -.045em; line-height: 1.3; }
+.legal-meta { margin: 0 0 20px; color: var(--muted-light); font-size: 9px; }
+.legal-document h3 { margin: 21px 0 8px; font-size: 13px; letter-spacing: -.015em; }
+.legal-document p, .legal-document li { color: #46564b; font-size: 11px; line-height: 1.8; }
+.legal-document p { margin: 8px 0; }
+.legal-document ul { margin: 8px 0 12px; padding-left: 19px; }
+.legal-document li { margin: 5px 0; padding-left: 2px; }
+.legal-document strong { color: var(--text); }
+.legal-callout { margin-top: 16px !important; padding: 13px 15px; border-left: 3px solid var(--green); border-radius: 0 8px 8px 0; background: #f5f8f5; }
+.legal-footer { margin-top: 10px; }
+@media (max-width: 560px) {
+  .legal-index { position: static; margin-bottom: 13px; }
+  .legal-document { padding: 19px 17px; }
+  .legal-document h2 { font-size: 19px; }
+  .legal-document p, .legal-document li { font-size: 10px; }
+  .legal-draft-notice { padding: 14px; }
+}
