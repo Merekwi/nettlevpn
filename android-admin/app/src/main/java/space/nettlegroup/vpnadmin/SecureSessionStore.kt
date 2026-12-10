@@ -32,12 +32,6 @@ object SecureSessionStore {
         remove("pending_verifier")
     }
 
-    fun saveFcmToken(token: String) {
-        prefs().edit().putString("fcm_token", token).apply()
-    }
-
-    fun fcmToken(): String? = prefs().getString("fcm_token", null)
-
     fun installationId(): String {
         val preferences = prefs()
         val existing = preferences.getString("installation_id", null)
