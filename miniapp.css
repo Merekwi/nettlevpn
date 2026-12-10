@@ -165,3 +165,26 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .mini-topup-presets button{min-height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);font-size:9px;font-weight:850;cursor:pointer}
 .mini-topup-presets button[aria-pressed=true]{border-color:#8ab397;background:var(--green-soft);color:var(--green)}
 .mini-topup-card>p{margin:8px 0;color:var(--muted);font-size:9px;line-height:1.55}
+
+
+/* Floating Telegram-style bottom navigation */
+.mini-shell{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.mini-tabs{position:fixed;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:30;width:min(688px,calc(100% - 24px));margin:0;padding:7px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border:1px solid rgba(218,231,220,.92);border-radius:21px;background:rgba(255,255,255,.9);box-shadow:0 12px 38px rgba(24,56,35,.16),0 2px 8px rgba(24,56,35,.06);backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35);animation:mini-nav-rise .55s cubic-bezier(.2,.8,.2,1) both}
+.mini-tabs button{position:relative;min-width:0;min-height:57px;gap:4px;padding:5px 2px;border-radius:14px;color:#829087;font-size:9px;font-weight:800;transition:color .22s ease,background .22s ease,transform .22s ease}
+.mini-tabs button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+.mini-tabs button.is-active{background:linear-gradient(145deg,#edf7ef,#e4f1e6);color:var(--green);box-shadow:inset 0 0 0 1px rgba(67,135,91,.08)}
+.mini-tabs button.is-active svg{transform:translateY(-2px) scale(1.08);stroke-width:2}
+.mini-tabs button.is-active:after{content:"";position:absolute;bottom:3px;left:50%;width:13px;height:3px;border-radius:9px;background:#5b9c70;transform:translateX(-50%);animation:mini-indicator .24s ease both}
+.mini-tabs button:active{transform:scale(.94)}
+.mini-view{animation:mini-view-in .32s cubic-bezier(.2,.8,.2,1) both}
+.mini-card,.mini-subscription-card,.mini-balance-card,.mini-action-card,.mini-device-item{transition:box-shadow .24s ease,border-color .24s ease,transform .24s ease}
+.mini-balance-card{background:radial-gradient(circle at 100% 0%,rgba(255,255,255,.72),transparent 42%),linear-gradient(125deg,#e8f3e9,#f2f7f1)}
+.mini-round-action{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease}
+.mini-round-action:hover{transform:rotate(90deg);box-shadow:0 8px 20px rgba(40,118,79,.28)}
+.mini-button{position:relative;overflow:hidden}
+.mini-button:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.2) 48%,transparent 70%);transform:translateX(-120%);transition:transform .55s ease}
+.mini-button:hover:after{transform:translateX(120%)}
+@keyframes mini-nav-rise{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes mini-indicator{from{width:0;opacity:0}to{width:13px;opacity:1}}
+@media(min-width:760px){.mini-tabs{bottom:18px}}
+@media(prefers-reduced-motion:reduce){.mini-tabs{animation:none}.mini-tabs button svg,.mini-tabs button,.mini-round-action{transition:none}}
