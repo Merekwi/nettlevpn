@@ -374,7 +374,7 @@
     const note = $("checkoutAvailability");
     if (!available) {
       note.hidden = false;
-      note.textContent = "Покупка пока недоступна: VPN-сервер ещё не подключён и не прошёл проверку.";
+      note.textContent = "Покупка пока недоступна: подключение VPN-инфраструктуры ещё не завершено.";
     } else if (!state.authenticated) {
       note.hidden = false;
       note.textContent = "Войди в аккаунт Nettle Verify, чтобы оплатить заказ.";
@@ -531,7 +531,7 @@
       else $("storeBalance").textContent = "Войди для просмотра баланса";
       renderProduct();
       if (!state.purchaseEnabled) {
-        showMessage("Сервер Marzban ещё не подключён. Конфигуратор доступен, но оформление и списание средств пока отключены.", true);
+        showMessage("Покупка пока отключена до завершения подключения и проверки VPN-сервера. Средства не списываются.", true);
       }
     } catch (error) {
       showMessage("Не удалось загрузить магазин: " + error.message, true);
