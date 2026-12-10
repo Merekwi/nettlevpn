@@ -43,9 +43,14 @@
       const active=!!promo.is_active;
       const stateCell=node("td");stateCell.append(node("span","admin-role"+(active?" admin":""),active?"Активен":"Отключён"));row.append(stateCell);
       const actionCell=node("td");
+      const copy=node("button","admin-inline-button","Копировать");
+      copy.type="button";copy.addEventListener("click",async()=>{
+        try{await navigator.clipboard.writeText(promo.code);status("promocodesMessage","Код "+promo.code+" скопирован.");}
+        catch(_){status("promocodesMessage","Не удалось скопировать код. Выдели его в таблице.",true);}
+      });
       const button=node("button","admin-inline-button",active?"Отключить":"Включить");
       button.type="button";button.addEventListener("click",()=>togglePromo(promo.id,!active));
-      actionCell.append(button);row.append(actionCell);body.append(row);
+      actionCell.append(copy,document.createTextNode(" "),button);row.append(actionCell);body.append(row);
     });
   }
   async function togglePromo(id,isActive){
@@ -106,7 +111,7 @@
       button.type="button";button.setAttribute("aria-pressed",String(Number(ticket.id)===Number(state.selectedTicketId)));
       button.append(node("strong","",ticket.ticket_code+" · "+ticket.subject));
       const identity=[ticket.display_name||("Профиль #"+ticket.user_id),ticket.telegram_username?"@"+ticket.telegram_username:null].filter(Boolean).join(" · ");
-      button.append(node("span","",identity+" · "+ticket.status));
+      const labels={open:"Открыто",waiting_admin:"Ждёт ответа",waiting_user:"Ждёт пользователя",closed:"Закрыто"};\n      button.append(node("span","",identity+" · "+(labels[ticket.status]||ticket.status)));
       if(ticket.last_message)button.append(node("span","",ticket.last_message));
       button.addEventListener("click",()=>selectSupportTicket(Number(ticket.id)));
       root.append(button);
