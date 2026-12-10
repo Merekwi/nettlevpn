@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./miniapp.css?v=2">
+  <link rel="stylesheet" href="./miniapp.css?v=3">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body class="miniapp-page">
@@ -64,12 +64,7 @@
           <p class="mini-status-message" id="miniTopupStatus" role="status"></p>
         </section>
 
-        <nav class="mini-tabs" aria-label="Разделы NettleVPN">
-          <button type="button" class="is-active" data-tab="home"><span>⌂</span>Главная</button>
-          <button type="button" data-tab="store"><span>▤</span>Магазин</button>
-          <button type="button" data-tab="devices"><span>▣</span>Устройства</button>
-          <button type="button" data-tab="support"><span>✉</span>Поддержка</button>
-        </nav>
+
 
         <section class="mini-view is-active" data-view="home">
           <div class="mini-section-heading">
@@ -203,9 +198,15 @@
       </div>
     </main>
 
+    <nav class="mini-tabs" aria-label="Разделы NettleVPN">
+      <button type="button" class="is-active" data-tab="home" aria-label="Главная" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5.2v-6.2H9.7V21H4.5a1 1 0 0 1-1-1z"/></svg><span>Главная</span></button>
+      <button type="button" data-tab="store" aria-label="Магазин"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16l1 13H3zM8 8V6a4 4 0 0 1 8 0v2"/></svg><span>Магазин</span></button>
+      <button type="button" data-tab="devices" aria-label="Устройства"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.3"/><path d="M10 18.2h4"/></svg><span>Устройства</span></button>
+      <button type="button" data-tab="support" aria-label="Поддержка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-4.4A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8 11.5h8M8 15h5"/></svg><span>Поддержка</span></button>
+    </nav>
     <footer class="mini-footer"><span>© 2026 Nettle Group</span><a href="./legal.html">Документы и условия</a><a href="./support.html">Открыть полную поддержку</a></footer>
     <div class="mini-toast" id="miniToast" role="status" aria-live="polite"></div>
   </div>
-  <script src="./miniapp.js?v=3" defer></script>
+  <script src="./miniapp.js?v=4" defer></script>
 </body>
 </html>
