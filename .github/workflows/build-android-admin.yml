@@ -19,8 +19,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      FIREBASE_GOOGLE_SERVICES_JSON: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,17 +42,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.13"
-
-      - name: Add Firebase Android configuration
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -n "${FIREBASE_GOOGLE_SERVICES_JSON:-}" ]; then
-            printf '%s' "$FIREBASE_GOOGLE_SERVICES_JSON" > android-admin/app/google-services.json
-            echo "Firebase Android configuration found."
-          else
-            echo "Firebase config not present. Building app without active FCM registration."
-          fi
 
       - name: Build debug APK
         run: gradle -p android-admin --no-daemon clean assembleDebug
