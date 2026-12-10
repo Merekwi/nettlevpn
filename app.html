@@ -57,21 +57,20 @@
           <div class="wallet-copy">
             <span class="wallet-label">Баланс</span>
             <strong id="walletBalance">— ₽</strong>
-            <small id="walletMode">Пополнения подтверждаются администратором</small>
+            <small id="walletMode">Мгновенное зачисление после оплаты через СБП</small>
           </div>
           <button type="button" class="wallet-topup-button" id="walletTopupOpen" aria-label="Пополнить баланс" title="Пополнить баланс">＋</button>
         </div>
         <div class="wallet-topup-form" id="walletTopupForm" hidden>
           <label for="walletTopupAmount">Сумма пополнения, ₽</label>
           <input id="walletTopupAmount" type="number" min="100" max="50000" step="1" value="500">
-          <p>Баланс изменится после проверки поступления перевода администратором.</p>
+          <p>Оплата откроется на защищённой странице платёжного сервиса. Баланс обновится автоматически после подтверждения СБП.</p>
           <div class="wallet-form-actions">
-            <button type="button" class="button button-primary" id="walletTopupCreate">Создать заявку</button>
+            <button type="button" class="button button-primary" id="walletTopupCreate">Оплатить через СБП</button>
             <button type="button" class="button button-secondary" id="walletTopupCancel">Отмена</button>
           </div>
         </div>
         <div class="wallet-topup-status" id="walletTopupStatus" role="status" aria-live="polite"></div>
-        <div class="wallet-pending-list" id="walletPendingTopups"></div>
       </section>
 
       <section class="app-panel" id="vpnConfigPanel">
