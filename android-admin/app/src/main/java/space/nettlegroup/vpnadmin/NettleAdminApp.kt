@@ -187,8 +187,7 @@ private fun LoginScreen(
         Spacer(Modifier.height(26.dp))
         Text("NETTLEVPN / ADMIN", fontSize = 11.sp, color = Forest, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp)
         Spacer(Modifier.height(10.dp))
-        Text("Поддержка
-всегда под рукой.", fontSize = 34.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Text("Поддержка\nвсегда под рукой.", fontSize = 34.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(13.dp))
         Text(
             "Новые обращения, переписка с пользователями и быстрые ответы. Уведомления приходят даже когда приложение закрыто.",
