@@ -50,3 +50,6 @@
 @media(max-width:760px){.support-shell{width:min(100% - 22px,620px);padding-top:12px}.support-layout{grid-template-columns:1fr}.support-list-panel{order:2}.support-chat-panel{order:1}.support-ticket-list{max-height:290px}.support-toolbar{align-items:flex-start;flex-direction:column}.support-compose-footer{align-items:stretch;flex-direction:column}.support-compose-footer .button{width:100%}.support-reply-form{grid-template-columns:1fr}.support-message{max-width:96%}.support-footer{align-items:flex-start;flex-direction:column}}
 
 .support-message.assistant{background:#f4f7ff;border-color:#dbe4fa}
+
+.support-ai-note{margin:0 0 14px;padding:11px 13px;border:1px solid #dce8df;border-radius:12px;background:#f5f9f5;color:#52675a;font-size:12px;line-height:1.55}
+.support-message.assistant .support-message-author{color:#536b9a}
