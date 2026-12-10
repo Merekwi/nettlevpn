@@ -540,8 +540,9 @@
     } else {
       data.messages.forEach(item => {
         const admin = item.sender_role === "admin";
-        const bubble = make("article", "mini-message" + (admin ? " admin" : ""));
-        bubble.append(make("small", "", (admin ? "Поддержка NettleVPN" : "Вы") + " · " +
+        const assistant = item.sender_role === "assistant";
+        const bubble = make("article", "mini-message" + (admin ? " admin" : assistant ? " assistant" : ""));
+        bubble.append(make("small", "", (admin ? "Поддержка NettleVPN" : assistant ? "AI-помощник NettleVPN" : "Вы") + " · " +
           (item.created_at ? new Date(item.created_at).toLocaleString("ru-RU") : "")));
         bubble.append(make("p", "", item.body));
         root.append(bubble);
