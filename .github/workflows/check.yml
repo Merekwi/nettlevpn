@@ -24,6 +24,7 @@ jobs:
         run: |
           node --check app.js
           node --check admin.js
+          node --check admin-vpn.js
           node --check site.js
           node --check bottom-nav.js
           node --check store.js
@@ -41,6 +42,8 @@ jobs:
           test -s bottom-nav.js
           test -s bottom-nav.css
           test -s store-customizer.css
+          test -s vpn-subscription.css
+          test -s admin-vpn.js
           test -s store.js
           test -s connections.js
           test -s vpn-account.js
@@ -56,6 +59,7 @@ jobs:
           grep -q 'href="./bottom-nav.css' app.html
           grep -q 'href="./bottom-nav.css' store.html
           grep -q 'href="./bottom-nav.css' connections.html
+          grep -q 'href="./vpn-subscription.css' connections.html
           grep -q 'id="checkoutDocuments"' store.html
           grep -q 'id="checkoutTerms"' store.html
           grep -q 'id="checkoutPrivacy"' store.html
