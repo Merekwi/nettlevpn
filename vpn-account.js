@@ -29,69 +29,47 @@
     root.replaceChildren();
     const subscription = dashboard.subscription;
     if (!subscription) {
-      root.append(node("p", "vpn-muted", "Активной подписки нет. После покупки ключ появится здесь."));
+      root.append(node("p", "vpn-muted", "Активной подписки нет. Настрой её в магазине."));
       const link = node("a", "button button-primary", "Открыть магазин");
       link.href = "./store.html";
       root.append(link);
       return;
     }
-    const devices = (dashboard.devices || []).filter(device =>
-      device.access_status === "active" &&
-      typeof device.device_key === "string" &&
-      device.device_key.toLowerCase().startsWith("vless://")
+    const active = Number(dashboard.devicesUsed || 0);
+    const limit = Number(dashboard.deviceLimit || subscription.device_limit || 1);
+    root.append(
+      node("p", "vpn-muted", "Одна общая ссылка для Happ · занято устройств: " + active + " из " + limit),
+      node("p", "vpn-muted", "Действует до " + new Date(subscription.expires_at).toLocaleDateString("ru-RU"))
     );
-    if (!devices.length) {
-      root.append(node("p", "vpn-muted", dashboard.providerConfigured
-        ? "У этой подписки пока нет выданной VLESS-конфигурации."
-        : "VPN-сервер ещё не подключён администратором. Ключ появится после настройки сервера."));
-      return;
-    }
-
-    root.append(node("p", "vpn-muted", "Активных ключей: " + devices.length + " из " + Number(dashboard.deviceLimit || devices.length) + ". Для каждого устройства используй отдельный ключ."));
-
-    devices.forEach(device => {
-      const row = node("article", "connection-item");
-      const main = node("div", "connection-main");
-      main.append(
-        node("strong", "", device.device_name || "Моё устройство"),
-        node("small", "", (device.country_name || "Нидерланды") + " · " + (device.city || "Амстердам") + " · Действует до " +
-          new Date(subscription.expires_at).toLocaleDateString("ru-RU")),
-        node("code", "connection-key", device.device_key)
-      );
-      const actions = node("div", "connection-actions");
-      const copy = node("button", "vpn-mini-button", "Копировать ключ");
+    if (dashboard.subscriptionUrl) {
+      const copy = node("button", "vpn-mini-button", "Копировать ссылку подписки");
       copy.type = "button";
       copy.addEventListener("click", async () => {
         try {
-          await navigator.clipboard.writeText(device.device_key);
+          await navigator.clipboard.writeText(dashboard.subscriptionUrl);
           copy.textContent = "Скопировано";
-          window.setTimeout(() => { copy.textContent = "Копировать ключ"; }, 1800);
+          window.setTimeout(() => { copy.textContent = "Копировать ссылку подписки"; }, 1800);
         } catch (_) {
-          const message = node("p", "vpn-feedback error", "Браузер не разрешил скопировать ключ. Выдели строку и скопируй вручную.");
-          row.append(message);
+          root.append(node("p", "vpn-feedback error", dashboard.subscriptionUrl));
         }
       });
-      actions.append(copy);
-      row.append(main, actions);
-      root.append(row);
-    });
-    root.append(node("p", "vpn-muted", "На нужном устройстве в Happ нажми «+», выбери «Вставить из буфера обмена» и добавь соответствующий ему VLESS-ключ."));
-    const manage = node("a", "text-link", "Управлять устройствами");
-    manage.href = "./connections.html";
-    root.append(manage);
+      root.append(copy);
+    }
+    const link = node("a", "text-link", "Управлять устройствами");
+    link.href = "./connections.html";
+    root.append(link);
   }
 
   async function load() {
     try {
       const session = await api("/api/session");
       if (!session.authenticated) {
-        root.replaceChildren(node("p", "vpn-muted", "Войди в аккаунт, чтобы увидеть свои VPN-конфигурации."));
+        root.replaceChildren(node("p", "vpn-muted", "Войди в аккаунт, чтобы увидеть подписку."));
         return;
       }
-      const data = await api("/api/vpn/dashboard");
-      render(data);
+      render(await api("/api/vpn/dashboard"));
     } catch (error) {
-      root.replaceChildren(node("p", "vpn-feedback error", "Не удалось загрузить конфигурацию: " + error.message));
+      root.replaceChildren(node("p", "vpn-feedback error", "Не удалось загрузить подписку: " + error.message));
     }
   }
 
