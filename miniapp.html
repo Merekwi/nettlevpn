@@ -46,7 +46,22 @@
             <strong id="miniBalance">— ₽</strong>
             <small>Средства используются для покупки подписки.</small>
           </div>
-          <button type="button" class="mini-round-action" data-tab="store" aria-label="Перейти в магазин">＋</button>
+          <button type="button" class="mini-round-action" id="miniTopupToggle" aria-label="Пополнить баланс" title="Пополнить баланс">＋</button>
+        </section>
+        <section class="mini-card mini-topup-card" id="miniTopupForm" hidden>
+          <div class="mini-topup-heading"><strong>Пополнить баланс</strong><button type="button" class="mini-text-button" id="miniTopupCancel">Закрыть</button></div>
+          <label class="mini-field" for="miniTopupAmount">Сумма пополнения, ₽
+            <input id="miniTopupAmount" type="number" min="100" max="50000" step="1" value="500" inputmode="numeric">
+          </label>
+          <div class="mini-topup-presets">
+            <button type="button" data-topup-amount="149" aria-pressed="false">149 ₽</button>
+            <button type="button" data-topup-amount="300" aria-pressed="false">300 ₽</button>
+            <button type="button" data-topup-amount="500" aria-pressed="true">500 ₽</button>
+            <button type="button" data-topup-amount="1000" aria-pressed="false">1 000 ₽</button>
+          </div>
+          <p>Баланс пополнится автоматически после подтверждения платежа через СБП.</p>
+          <button type="button" class="mini-button mini-button-primary mini-full" id="miniTopupCreate">Оплатить через СБП</button>
+          <p class="mini-status-message" id="miniTopupStatus" role="status"></p>
         </section>
 
         <nav class="mini-tabs" aria-label="Разделы NettleVPN">
@@ -191,6 +206,6 @@
     <footer class="mini-footer"><span>© 2026 Nettle Group</span><a href="./legal.html">Документы и условия</a><a href="./support.html">Открыть полную поддержку</a></footer>
     <div class="mini-toast" id="miniToast" role="status" aria-live="polite"></div>
   </div>
-  <script src="./miniapp.js?v=1" defer></script>
+  <script src="./miniapp.js?v=2" defer></script>
 </body>
 </html>
