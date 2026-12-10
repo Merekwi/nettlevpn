@@ -175,6 +175,8 @@
           <div class="management-form-action"><button type="submit" class="button button-primary" id="supportBotSave">Подключить и проверить бота</button></div>
         </form>
         <p class="admin-form-hint">Токен шифруется на сервере и не возвращается в браузер. Сервис установит webhook, команды бота и кнопку «Открыть NettleVPN» в меню Telegram.</p>
+        <div class="management-form-action"><button type="button" class="button button-secondary" id="supportAiTest">Проверить AI-помощника</button></div>
+        <p class="admin-message" id="supportAiStatus" role="status" aria-live="polite">Проверка модели ещё не запускалась.</p>
         <p class="admin-message" id="supportBotMessage" role="status" aria-live="polite"></p>
       </section>
     </div>
@@ -183,7 +185,7 @@
   </main>
   <script src="./admin.js?v=6" defer></script>
   <script src="./admin-vpn.js?v=6" defer></script>
-  <script src="./admin-extras.js?v=3" defer></script>
+  <script src="./admin-extras.js?v=4" defer></script>
 <script src="./motion.js?v=1" defer></script>
 </body>
 </html>
