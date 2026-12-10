@@ -223,11 +223,18 @@
     deviceInput.step = "1";
     deviceInput.value = String(state.deviceCount);
     deviceInput.setAttribute("aria-label", "Количество устройств в подписке");
+    const presetButtons = [];
+    const updatePresetState = () => {
+      presetButtons.forEach(button => {
+        button.setAttribute("aria-pressed", String(Number(button.dataset.count) === state.deviceCount));
+      });
+    };
     const setDeviceCount = value => {
       const parsed = Number(value);
       if (!Number.isFinite(parsed)) return;
       state.deviceCount = Math.min(100, Math.max(4, Math.round(parsed)));
       deviceInput.value = String(state.deviceCount);
+      updatePresetState();
       updateQuote();
     };
     const minus = make("button", "store-quantity-button", "−");
@@ -243,7 +250,22 @@
       if (event.key === "Enter") setDeviceCount(deviceInput.value);
     });
     quantity.append(minus, deviceInput, plus);
-    deviceField.append(quantity, make("small", "store-field-hint", "От 4 до 100 устройств. Один общий ключ для всех."));
+    const presets = make("div", "store-presets");
+    [4, 6, 10, 20].forEach(count => {
+      const preset = make("button", "store-preset", String(count));
+      preset.type = "button";
+      preset.dataset.count = String(count);
+      preset.setAttribute("aria-label", count + " устройств");
+      preset.addEventListener("click", () => setDeviceCount(count));
+      presetButtons.push(preset);
+      presets.append(preset);
+    });
+    deviceField.append(
+      quantity,
+      presets,
+      make("small", "store-field-hint", "От 4 до 100 устройств. Один общий ключ для всех.")
+    );
+    updatePresetState();
     const monthField = make("label", "store-config-field");
     monthField.append(make("span", "", "Срок подписки"));
     const monthSelect = make("select", "");
