@@ -445,7 +445,7 @@
   }
 
   async function pay() {
-    if (state.busy || state.purchased) return;
+    if (state.busy || state.promoBusy || state.purchased) return;
     if (!state.authenticated) {
       $("storeLogin").hidden = false;
       showCheckoutMessage("Сначала войди в аккаунт Nettle Verify.", true);
