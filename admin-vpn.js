@@ -156,24 +156,24 @@
       const td = document.createElement("td");
       td.colSpan = 6;
       td.className = "admin-empty";
-      td.textContent = "Выданных устройств пока нет.";
+      td.textContent = "Happ ещё не зарегистрировал ни одного устройства.";
       row.append(td);
       body.append(row);
       return;
     }
     devices.forEach(device => {
       const row = document.createElement("tr");
-      cell(row, device.device_name);
+      cell(row, device.device_model || device.device_os || "Устройство Happ");
       cell(row, userLabel(device));
-      cell(row, (device.country_name || "Нидерланды") + " · " + (device.city || "Амстердам"));
-      cell(row, status(device.effective_status || device.status));
-      cell(row, date(device.created_at));
+      cell(row, [device.device_os, device.os_version].filter(Boolean).join(" · ") || "Happ");
+      cell(row, status(device.status));
+      cell(row, date(device.last_seen_at));
       const action = document.createElement("td");
-      if ((device.effective_status || device.status) === "active") {
+      if (device.status === "active") {
         const revoke = document.createElement("button");
         revoke.type = "button";
         revoke.className = "vpn-mini-button danger";
-        revoke.textContent = "Отключить";
+        revoke.textContent = "Освободить слот";
         revoke.addEventListener("click", () => revokeDevice(device.id));
         action.append(revoke);
       } else {
@@ -235,13 +235,13 @@
   }
 
   async function revokeDevice(deviceId) {
-    if (!window.confirm("Отключить конфигурацию на VPN-сервере?")) return;
+    if (!window.confirm("Освободить слот для этого устройства? Его HWID будет отклоняться при следующих обновлениях подписки.")) return;
     try {
       await api("/api/admin/vpn/devices/revoke", {
         method: "POST",
         body: JSON.stringify({ deviceId: Number(deviceId) })
       });
-      message("vpnAdminDevicesMessage", "VPN-конфигурация отключена.");
+      message("vpnAdminDevicesMessage", "Слот освобождён. Ранее загруженная конфигурация может работать до обновления или смены общего ключа.");
       await load();
     } catch (error) {
       message("vpnAdminDevicesMessage", error.message, true);
