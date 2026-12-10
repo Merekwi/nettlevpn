@@ -45,7 +45,7 @@ class SupportPollingWorker(
                 val currentMessageId = ticket.lastMessageId
 
                 if (currentMessageId > previousMessageId) {
-                    if (previousMessageId > 0L && ticket.lastMessageRole == "user") {
+                    if (ticket.lastMessageRole == "user" || ticket.status == "waiting_admin") {
                         SupportNotifications.showNewMessage(applicationContext, ticket)
                     }
                     editor.putLong(key, currentMessageId)
