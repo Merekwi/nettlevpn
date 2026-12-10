@@ -8,7 +8,7 @@ body.has-bottom-nav { padding-bottom: 104px; }
   width: min(680px, calc(100vw - 24px));
   min-height: 65px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
   padding: 6px;
   border: 1px solid var(--line, #e3e9e4);
