@@ -365,7 +365,8 @@
         invalid_device_count: "Выбрано недопустимое количество устройств.",
         invalid_subscription_term: "Выбран недопустимый срок подписки.",
         terms_acceptance_required: "Не подтверждено пользовательское соглашение.",
-        personal_data_consent_required: "Не получено отдельное согласие на обработку персональных данных."
+        personal_data_consent_required: "Не получено отдельное согласие на обработку персональных данных.",
+        device_limit_below_current: "Сейчас занято " + (error.data?.devicesUsed || "несколько") + " слотов. Сначала освободи лишние слоты в разделе «Подписка», затем уменьши лимит."
       };
       showCheckoutMessage(errors[error.message] || error.message, true);
       if (error.message === "insufficient_balance") {
