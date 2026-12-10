@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f8f6">
-  <meta name="description" content="Магазин NettleVPN.">
+  <meta name="description" content="Настройка подписки NettleVPN.">
   <title>Магазин — NettleVPN</title>
   <link rel="icon" href="./nettle-mark.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -12,7 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css?v=11">
-  <link rel="stylesheet" href="./bottom-nav.css?v=1">
+  <link rel="stylesheet" href="./store-customizer.css?v=1">
+  <link rel="stylesheet" href="./bottom-nav.css?v=2">
 </head>
 <body class="app-page">
   <main class="store-shell">
@@ -23,26 +24,68 @@
 
     <section class="app-intro">
       <div class="eyebrow">NETTLEVPN / МАГАЗИН</div>
-      <h1>Магазин</h1>
-      <p>Выбери подписку и оплати её с внутреннего баланса.</p>
+      <h1>Настрой подписку</h1>
+      <p>Выбери число устройств и срок. Итоговая стоимость пересчитается автоматически.</p>
     </section>
-
 
     <section id="storeProducts" class="store-products">
       <article class="store-product"><p>Загружаем каталог…</p></article>
     </section>
+
+    <section class="checkout-panel app-panel" id="checkoutPanel" hidden>
+      <div class="checkout-heading">
+        <div>
+          <div class="eyebrow">NETTLEVPN / ОФОРМЛЕНИЕ</div>
+          <h2>Проверь заказ</h2>
+          <p>Перед подтверждением можно открыть и прочитать документы сервиса.</p>
+        </div>
+        <button type="button" class="text-button" id="checkoutBack">Изменить параметры</button>
+      </div>
+
+      <div class="checkout-summary" id="checkoutSummary"></div>
+
+      <div class="checkout-documents-heading">
+        <strong>Документы и условия</strong>
+        <span>Открой каждый раздел, чтобы прочитать полный текст.</span>
+      </div>
+      <div class="checkout-documents" id="checkoutDocuments">
+        <p class="vpn-muted">Загружаем документы…</p>
+      </div>
+
+      <div class="checkout-consents">
+        <label class="checkout-consent">
+          <input type="checkbox" id="checkoutTerms">
+          <span>Я ознакомился(ась) с пользовательским соглашением и общими условиями доступа и принимаю их.</span>
+        </label>
+        <label class="checkout-consent">
+          <input type="checkbox" id="checkoutPrivacy">
+          <span>Я отдельно даю согласие на обработку персональных данных для работы аккаунта и предоставления сервиса.</span>
+        </label>
+      </div>
+
+      <div class="checkout-payment-row">
+        <div>
+          <span>К оплате с баланса</span>
+          <strong id="checkoutTotal">— ₽</strong>
+        </div>
+        <button type="button" class="button button-primary" id="checkoutPay">Оплатить</button>
+      </div>
+      <p class="checkout-disabled-note" id="checkoutAvailability" hidden></p>
+      <div class="checkout-status" id="checkoutStatus" role="status" aria-live="polite"></div>
+      <div class="store-login checkout-login" id="storeLogin" hidden>
+        <p class="section-copy">Для оформления подписки войди в аккаунт Nettle Verify.</p>
+        <a class="button button-primary" href="./app.html">Войти в аккаунт</a>
+      </div>
+    </section>
+
     <div class="store-message" id="storeMessage" role="status" aria-live="polite"></div>
-    <div class="store-login" id="storeLogin" hidden>
-      <p class="section-copy">Чтобы покупать подписки и использовать баланс, войди в аккаунт Nettle Verify.</p>
-      <a class="button button-primary" href="./app.html">Войти в аккаунт</a>
-    </div>
 
     <footer class="app-footer">
       <span>© 2026 NETTLE GROUP</span>
       <a href="./app.html">Личный кабинет</a>
     </footer>
   </main>
-  <script src="./store.js?v=2" defer></script>
-  <script src="./bottom-nav.js?v=1" defer></script>
+  <script src="./store.js?v=3" defer></script>
+  <script src="./bottom-nav.js?v=2" defer></script>
 </body>
 </html>
