@@ -1,0 +1,159 @@
+(() => {
+  "use strict";
+  const API="https://api.nettlegroup.space";
+  const $=id=>document.getElementById(id);
+  const state={user:null,tickets:[],selectedId:null,loading:false,sending:false};
+
+  async function api(path,options={}) {
+    const headers={Accept:"application/json",...(options.headers||{})};
+    if(options.body!==undefined)headers["Content-Type"]="application/json";
+    const response=await fetch(API+path,{method:options.method||"GET",credentials:"include",cache:"no-store",mode:"cors",headers,body:options.body});
+    let data={};try{data=await response.json()}catch(_){}
+    if(!response.ok){const error=new Error(data.error||("HTTP "+response.status));error.status=response.status;throw error;}
+    return data;
+  }
+  function message(text,error=false){$("supportPageMessage").textContent=text||"";$("supportPageMessage").classList.toggle("error",!!error);}
+  function formatDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?"":date.toLocaleString("ru-RU",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});}
+  function statusLabel(status){return ({open:"Открыто",waiting_admin:"Ждёт ответа",waiting_user:"Ответ администрации",closed:"Закрыто"})[status]||"Обращение";}
+  function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
+
+  function renderTickets(){
+    const root=$("supportTickets");root.replaceChildren();
+    if(!state.tickets.length){root.append(node("p","support-muted","Пока нет обращений. Создай первое, если нужна помощь."));return;}
+    state.tickets.forEach(ticket=>{
+      const button=node("button","support-ticket");
+      button.type="button";button.setAttribute("aria-pressed",String(Number(ticket.id)===Number(state.selectedId)));
+      const top=node("span","support-ticket-top");
+      top.append(node("span","support-ticket-code",ticket.ticket_code),node("span","support-ticket-status",statusLabel(ticket.status)));
+      button.append(top,node("span","support-ticket-title",ticket.subject),node("span","support-ticket-preview",ticket.last_message||"Нет сообщений"),node("span","support-ticket-date",formatDate(ticket.updated_at)));
+      button.addEventListener("click",()=>selectTicket(Number(ticket.id)));
+      root.append(button);
+    });
+  }
+
+  async function loadTickets(keepSelection=true){
+    const data=await api("/api/support/tickets");
+    state.tickets=Array.isArray(data.tickets)?data.tickets:[];
+    if(keepSelection&&state.selectedId&&!state.tickets.some(item=>Number(item.id)===Number(state.selectedId)))state.selectedId=null;
+    if(!state.selectedId&&state.tickets.length)state.selectedId=Number(state.tickets[0].id);
+    renderTickets();
+    if(state.selectedId)await loadMessages(state.selectedId);
+    else showNewTicket();
+  }
+
+  function showNewTicket(){
+    $("newTicketForm").hidden=false;
+    $("supportConversation").hidden=true;
+    $("supportChatHeading").replaceChildren(
+      node("div","",""),
+    );
+    const heading=$("supportChatHeading").firstChild;
+    heading.append(node("h2","","Новое обращение"),node("p","","Опиши вопрос, и он появится в списке обращений."));
+  }
+
+  function renderMessages(messages){
+    const root=$("supportMessages");root.replaceChildren();
+    if(!messages.length){root.append(node("p","support-muted","Сообщений пока нет."));return;}
+    messages.forEach(item=>{
+      const admin=item.sender_role==="admin";
+      const bubble=node("article","support-message"+(admin?" admin":""));
+      const meta=node("div","support-message-meta");
+      meta.append(node("span","support-message-author",admin?"Поддержка NettleVPN":"Вы"),node("time","",formatDate(item.created_at)));
+      bubble.append(meta,node("p","support-message-body",item.body));
+      if(item.source==="telegram")bubble.append(node("div","support-message-source","Отправлено через Telegram"));
+      root.append(bubble);
+    });
+    root.scrollTop=root.scrollHeight;
+  }
+
+  async function loadMessages(ticketId){
+    const ticket=state.tickets.find(item=>Number(item.id)===Number(ticketId));
+    if(!ticket)return showNewTicket();
+    $("newTicketForm").hidden=true;
+    $("supportConversation").hidden=false;
+    $("supportChatHeading").replaceChildren();
+    const meta=node("div");
+    meta.append(node("h2","",ticket.subject),node("p","",ticket.ticket_code+" · "+statusLabel(ticket.status)));
+    $("supportChatHeading").append(meta);
+    $("supportClosedNote").hidden=ticket.status!=="closed";
+    $("replyTicketForm").hidden=ticket.status==="closed";
+    const data=await api("/api/support/messages?ticketId="+encodeURIComponent(ticketId));
+    if(Number(state.selectedId)===Number(ticketId))renderMessages(Array.isArray(data.messages)?data.messages:[]);
+    renderTickets();
+  }
+
+  async function selectTicket(ticketId){
+    state.selectedId=ticketId;
+    renderTickets();
+    try{await loadMessages(ticketId);message("");}
+    catch(error){message("Не удалось загрузить переписку: "+error.message,true);}
+  }
+
+  async function loadTelegramStatus(){
+    try{
+      const data=await api("/api/support/status");
+      if(data.telegramLinked){
+        $("telegramStatus").textContent="Telegram подключён"+(data.telegramUsername?" · @"+data.telegramUsername:"")+". Ответы поддержки будут приходить в бот.";
+        $("connectTelegram").hidden=false;$("connectTelegram").textContent="Переподключить Telegram";
+      }else if(data.telegramBotUsername){
+        $("telegramStatus").textContent="Telegram не подключён. Можно получать уведомления о новых ответах в боте @"+data.telegramBotUsername+".";
+        $("connectTelegram").hidden=false;$("connectTelegram").textContent="Подключить Telegram";
+      }else{
+        $("telegramStatus").textContent="Чат на сайте уже доступен. Telegram-бот поддержки пока не настроен.";
+        $("connectTelegram").hidden=true;
+      }
+    }catch(error){$("telegramStatus").textContent="Не удалось проверить подключение Telegram.";}
+  }
+
+  async function connectTelegram(){
+    const button=$("connectTelegram");button.disabled=true;button.textContent="Создаём ссылку…";
+    try{const data=await api("/api/support/telegram-link",{method:"POST",body:"{}"});location.href=data.url;}
+    catch(error){message(error.message==="support_telegram_not_configured"?"Telegram-бот ещё не настроен администратором.": "Не удалось создать ссылку: "+error.message,true);}
+    finally{button.disabled=false;button.textContent="Подключить Telegram";}
+  }
+
+  async function createTicket(event){
+    event.preventDefault();if(state.sending)return;
+    const subject=$("newTicketSubject").value.trim(),body=$("newTicketBody").value.trim();
+    if(!subject||!body){message("Укажи тему и текст обращения.",true);return;}
+    state.sending=true;$("createTicketButton").disabled=true;$("createTicketButton").textContent="Отправляем…";
+    try{
+      const data=await api("/api/support/messages",{method:"POST",body:JSON.stringify({subject,body})});
+      $("newTicketForm").reset();state.selectedId=Number(data.ticket.id);
+      await loadTickets();message("Обращение "+data.ticket.ticket_code+" создано.");
+    }catch(error){message("Не удалось отправить обращение: "+error.message,true);}
+    finally{state.sending=false;$("createTicketButton").disabled=false;$("createTicketButton").textContent="Отправить обращение";}
+  }
+
+  async function sendReply(event){
+    event.preventDefault();if(state.sending||!state.selectedId)return;
+    const body=$("replyTicketBody").value.trim();if(!body)return;
+    state.sending=true;$("replyTicketButton").disabled=true;$("replyTicketButton").textContent="Отправляем…";
+    try{
+      await api("/api/support/messages",{method:"POST",body:JSON.stringify({ticketId:state.selectedId,body})});
+      $("replyTicketBody").value="";await loadTickets();message("Сообщение отправлено.");
+    }catch(error){message(error.message==="support_ticket_closed"?"Обращение закрыто. Создай новое.":"Не удалось отправить сообщение: "+error.message,true);}
+    finally{state.sending=false;$("replyTicketButton").disabled=false;$("replyTicketButton").textContent="Отправить";}
+  }
+
+  async function boot(){
+    try{
+      const session=await api("/api/session");
+      if(!session.authenticated||!session.user){$("supportLogin").hidden=false;$("supportWorkspace").hidden=true;return;}
+      state.user=session.user;$("supportIdentity").textContent=session.user.displayName||"Аккаунт NettleVPN";
+      $("supportLogin").hidden=true;$("supportWorkspace").hidden=false;
+      await Promise.all([loadTelegramStatus(),loadTickets()]);
+    }catch(error){
+      if(error.status===401){$("supportLogin").hidden=false;$("supportWorkspace").hidden=true;}
+      else message("Не удалось загрузить поддержку. Обнови страницу.",true);
+    }
+  }
+
+  $("newTicket").addEventListener("click",()=>{state.selectedId=null;renderTickets();showNewTicket();message("");});
+  $("refreshSupport").addEventListener("click",async()=>{try{await loadTickets();await loadTelegramStatus();message("Обращения обновлены.");}catch(error){message("Не удалось обновить обращения: "+error.message,true);}});
+  $("connectTelegram").addEventListener("click",connectTelegram);
+  $("newTicketForm").addEventListener("submit",createTicket);
+  $("replyTicketForm").addEventListener("submit",sendReply);
+  boot();
+  window.setInterval(async()=>{if(document.visibilityState!=="visible"||!state.user||state.sending)return;try{await loadTickets();}catch(_){}},20000);
+})();
