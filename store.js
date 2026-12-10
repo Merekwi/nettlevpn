@@ -165,12 +165,11 @@
     totalLabel.append(amount, make("small", "store-config-monthly", rubles(quoteDetails().monthly) + " в месяц без скидки за срок"));
     total.append(totalLabel, make("small", "", "итог за выбранный срок"));
 
-    const baseDevices = Number(state.catalog?.subscriptionOptions?.baseDevices || 4);
+    
     const baseNote = make(
       "p",
       "store-config-base",
-      "Базовая цена: " + rubles(product.price_kopecks) + " за " + baseDevices +
-      " устройства на 1 месяц. Сумма рассчитывается пропорционально числу устройств и месяцев. Скидки за срок пока не применяются."
+      "Базовая цена " + rubles(product.price_kopecks) + " за 4 устройства в месяц. Цена за 1–3 устройства рассчитывается по коэффициентам 0,60 / 0,78 / 0,92; 4 устройства — 1,00. Каждое устройство сверх четвёртого добавляет 0,18 базовой цены. Скидка за срок: 3 месяца −8%, 6 месяцев −15%, 12 месяцев −25%."
     );
     const continueButton = make("button", "button button-primary", "Продолжить к оплате");
     continueButton.type = "button";
