@@ -127,9 +127,9 @@
     const root=$("adminSupportMessages");root.replaceChildren();
     if(!messages.length){root.append(node("p","admin-empty","Сообщений пока нет."));return;}
     messages.forEach(item=>{
-      const admin=item.sender_role==="admin";
-      const bubble=node("article","management-support-message"+(admin?" admin":""));
-      bubble.append(node("small","",(admin?"Администрация":"Пользователь")+" · "+date(item.created_at)+(item.source==="telegram"?" · Telegram":" · Сайт")));
+      const admin=item.sender_role==="admin",assistant=item.sender_role==="assistant";
+      const bubble=node("article","management-support-message"+(admin?" admin":assistant?" assistant":""));
+      bubble.append(node("small","",(admin?"Администрация":assistant?"AI-помощник":"Пользователь")+" · "+date(item.created_at)+(item.source==="telegram"?" · Telegram":" · Сайт")));
       bubble.append(node("p","",item.body));
       root.append(bubble);
     });
