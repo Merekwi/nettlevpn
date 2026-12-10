@@ -11,7 +11,7 @@
       method:options.method||"GET",credentials:"include",cache:"no-store",mode:"cors",headers,body:options.body
     });
     let data={};try{data=await response.json()}catch(_){}
-    if(!response.ok){const error=new Error(data.error||("HTTP "+response.status));error.status=response.status;throw error;}
+    if(!response.ok){const error=new Error(data.error||("HTTP "+response.status));error.status=response.status;error.data=data;throw error;}
     return data;
   }
   function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
@@ -207,6 +207,32 @@
     }finally{button.disabled=false;button.textContent="Подключить и проверить бота";}
   }
 
+  async function testSupportAI(){
+    const button=$("supportAiTest");
+    button.disabled=true;button.textContent="Проверяем модель…";
+    status("supportAiStatus","Проверяем доступ к OpenRouter и отправляем тестовый запрос…");
+    try{
+      const data=await api("/api/admin/support/ai-test",{method:"POST",body:"{}"});
+      const quota=data.quota;
+      const quotaText=quota&&Number.isFinite(Number(quota.remaining))
+        ?" · лимит: "+quota.remaining+" из "+quota.limit+" запросов осталось"
+        :"";
+      status("supportAiStatus","AI отвечает. Модель: "+data.model+(data.provider?" · провайдер: "+data.provider:"")+quotaText+" · ответ: "+data.response);
+    }catch(error){
+      const data=error.data||{};
+      const quota=data.quota;
+      if(error.message==="openrouter_free_daily_limit"){
+        status("supportAiStatus","Суточная квота бесплатных моделей исчерпана: использовано "+(quota?.used??"?")+" из "+(quota?.limit??"?")+". Общая квота OpenRouter для всех проектов с этим ключом.",true);
+      }else if(Array.isArray(data.details)&&data.details.length){
+        status("supportAiStatus","AI недоступен: "+data.details.join(" | "),true);
+      }else{
+        status("supportAiStatus","Проверка AI не прошла: "+error.message,true);
+      }
+    }finally{
+      button.disabled=false;button.textContent="Проверить AI-помощника";
+    }
+  }
+
   async function boot(){
     try{
       const session=await api("/api/session");
@@ -222,6 +248,7 @@
   $("adminSupportReplyForm").addEventListener("submit",replySupport);
   $("adminSupportClose").addEventListener("click",closeSupport);
   $("supportBotForm").addEventListener("submit",saveBot);
+  $("supportAiTest").addEventListener("click",testSupportAI);
   $("promoDiscountType").addEventListener("change",()=>{
     const input=$("promoDiscountValue");
     if($("promoDiscountType").value==="percent"){input.max="90";input.value=Math.min(90,Number(input.value)||10);}
