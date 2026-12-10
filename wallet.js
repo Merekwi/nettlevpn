@@ -111,6 +111,17 @@
       setMessage("");
     });
     $("walletTopupCreate").addEventListener("click", createSbpPayment);
+    const amountInput = $("walletTopupAmount");
+    const amountPresets = Array.from(document.querySelectorAll("[data-wallet-amount]"));
+    const syncAmountPresets = () => amountPresets.forEach(button => {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.walletAmount) === Number(amountInput.value)));
+    });
+    amountPresets.forEach(button => button.addEventListener("click", () => {
+      amountInput.value = button.dataset.walletAmount;
+      syncAmountPresets();
+      amountInput.focus();
+    }));
+    amountInput.addEventListener("input", syncAmountPresets);
     await refresh();
   }
 
