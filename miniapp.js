@@ -160,12 +160,17 @@
     document.querySelectorAll("[data-count]").forEach(button => {
       button.setAttribute("aria-pressed", String(Number(button.dataset.count) === quote.count));
     });
-    $("miniQuote").textContent = rubles(state.promo?.key === currentQuoteKey() ? state.promo.priceKopecks : quote.total);
-    $("miniQuoteMonthly").textContent = rubles(quote.averageMonthly) + " в месяц в среднем";
-    $("miniQuoteSave").textContent = quote.discountPercent ? "−" + quote.discountPercent + "%" : "Без скидки";
+    const hasPromo = state.promo?.key === currentQuoteKey();
+    const finalPrice = hasPromo ? Number(state.promo.priceKopecks) : quote.total;
+    $("miniQuote").textContent = rubles(finalPrice);
+    $("miniQuoteMonthly").textContent = rubles(Math.round(finalPrice / quote.months / 100) * 100) + " в месяц в среднем";
+    $("miniQuoteSave").textContent = hasPromo
+      ? "Промокод −" + rubles(state.promo.discountKopecks)
+      : quote.discountPercent ? "−" + quote.discountPercent + "%" : "Без скидки";
     $("miniQuoteBreakdown").textContent =
       "До скидок: " + rubles(quote.undiscountedMonthly) + " в месяц. Скидка за устройства: " +
-      quote.deviceDiscountPercent + "%, за срок: " + quote.termDiscountPercent + "%.";
+      quote.deviceDiscountPercent + "%, за срок: " + quote.termDiscountPercent + "%." +
+      (hasPromo ? " Дополнительная скидка по промокоду: " + rubles(state.promo.discountKopecks) + "." : "");
     $("miniTermDiscount").textContent = quote.termDiscountPercent ? "Скидка за срок: " + quote.termDiscountPercent + "%." : "Без скидки за срок.";
     const canPurchase = !!state.catalog?.purchaseEnabled && !!state.user && !state.purchaseBusy && !state.promoBusy;
     $("miniPurchase").disabled = !canPurchase;
