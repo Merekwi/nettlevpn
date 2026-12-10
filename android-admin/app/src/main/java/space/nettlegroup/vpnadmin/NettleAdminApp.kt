@@ -71,6 +71,7 @@ private val White = Color(0xFFFFFEFC)
 @Composable
 fun NettleAdminApp(viewModel: MainViewModel) {
     val state by viewModel.state.collectAsState()
+    val loginContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = lightColorScheme(
         primary = Forest,
         onPrimary = Color.White,
@@ -86,7 +87,7 @@ fun NettleAdminApp(viewModel: MainViewModel) {
         Surface(modifier = Modifier.fillMaxSize(), color = Canvas) {
             if (!state.authenticated) {
                 LoginScreen(state, onLogin = {
-                    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+                    val activity = loginContext as? android.app.Activity
                     activity?.let(viewModel::startLogin)
                 })
             } else {
