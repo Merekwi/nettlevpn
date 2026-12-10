@@ -175,47 +175,6 @@
     }catch(error){status("adminSupportMessage","Не удалось закрыть обращение: "+error.message,true);}
     finally{button.disabled=false;}
   }
-  async function loadMobilePushConfig(){
-    try{
-      const data=await api("/api/admin/mobile/push-config");
-      $("mobilePushStatus").textContent=data.configured?"Firebase подключён":"Не настроено";
-      $("firebaseProjectId").value=data.projectId||"";
-      status("mobilePushMessage",data.configured
-        ?"Firebase-проект "+data.projectId+" сохранён. Приватный ключ хранится зашифрованным. Для замены вставь новый JSON Service Account."
-        :"Добавь Firebase Project ID и Service Account JSON, чтобы включить push-уведомления.");
-    }catch(error){
-      status("mobilePushMessage","Не удалось проверить Firebase: "+error.message,true);
-    }
-  }
-  async function saveMobilePushConfig(event){
-    event.preventDefault();
-    const projectId=$("firebaseProjectId").value.trim();
-    const serviceAccountJson=$("firebaseServiceAccountJson").value.trim();
-    if(!projectId||!serviceAccountJson){
-      status("mobilePushMessage","Для первичной настройки нужны Project ID и полный JSON Service Account.",true);
-      return;
-    }
-    const button=$("mobilePushSave");button.disabled=true;button.textContent="Проверяем Firebase…";
-    try{
-      const result=await api("/api/admin/mobile/push-config",{
-        method:"POST",body:JSON.stringify({projectId,serviceAccountJson})
-      });
-      $("firebaseServiceAccountJson").value="";
-      $("mobilePushStatus").textContent="Firebase подключён";
-      status("mobilePushMessage","Firebase подключён, сервер успешно получил OAuth access token для отправки FCM. Проект: "+result.projectId+".");
-    }catch(error){
-      const messages={
-        firebase_config_required:"Укажи Project ID и JSON Service Account.",
-        firebase_service_account_invalid_json:"JSON Service Account повреждён или содержит синтаксическую ошибку.",
-        firebase_service_account_invalid:"Project ID не совпадает с проектом Service Account или в JSON нет приватного ключа.",
-        firebase_service_account_auth_failed:"Google отклонил Service Account. Проверь приватный ключ и права Firebase Cloud Messaging Admin."
-      };
-      status("mobilePushMessage",messages[error.message]||("Не удалось подключить Firebase: "+error.message),true);
-    }finally{
-      button.disabled=false;button.textContent="Сохранить Firebase и проверить доступ";
-    }
-  }
-
   async function loadBotStatus(){
     try{
       const data=await api("/api/admin/support/bot");
@@ -279,7 +238,7 @@
       const session=await api("/api/session");
       if(!session.authenticated||!session.user?.isAdmin)return;
       state.admin=true;
-      await Promise.all([loadPromocodes(),loadSupportTickets(),loadBotStatus(),loadMobilePushConfig()]);
+      await Promise.all([loadPromocodes(),loadSupportTickets(),loadBotStatus()]);
     }catch(_){}
   }
 
@@ -289,7 +248,6 @@
   $("adminSupportReplyForm").addEventListener("submit",replySupport);
   $("adminSupportClose").addEventListener("click",closeSupport);
   $("supportBotForm").addEventListener("submit",saveBot);
-  $("mobilePushConfigForm").addEventListener("submit",saveMobilePushConfig);
   $("supportAiTest").addEventListener("click",testSupportAI);
   $("promoDiscountType").addEventListener("change",()=>{
     const input=$("promoDiscountValue");
