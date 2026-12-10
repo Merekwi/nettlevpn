@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f8f6">
+  <meta name="description" content="Служба поддержки NettleVPN.">
+  <title>Поддержка — NettleVPN</title>
+  <link rel="icon" href="./nettle-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=12">
+  <link rel="stylesheet" href="./interface-polish.css?v=1">
+  <link rel="stylesheet" href="./support.css?v=1">
+  <link rel="stylesheet" href="./bottom-nav.css?v=2">
+</head>
+<body class="app-page support-page">
+  <main class="support-shell">
+    <header class="app-header">
+      <a class="brand" href="./"><img src="./nettle-mark.svg" alt="" class="brand-mark"><span>nettle<span class="brand-accent">vpn</span></span></a>
+      <a class="text-link" href="./app.html">Личный кабинет</a>
+    </header>
+
+    <section class="app-intro">
+      <div class="eyebrow">NETTLEVPN / ПОМОЩЬ</div>
+      <h1>Поддержка</h1>
+      <p>Напиши нам по своему вопросу. Переписка хранится в аккаунте, а уведомления можно получать в Telegram.</p>
+    </section>
+
+    <section class="app-panel support-login" id="supportLogin" hidden>
+      <h2>Войди в аккаунт</h2>
+      <p>Обращения привязываются к Nettle Verify, поэтому история переписки останется в одном месте.</p>
+      <a class="button button-primary" href="./app.html">Войти в Nettle Verify</a>
+    </section>
+
+    <div id="supportWorkspace" hidden>
+      <section class="support-toolbar app-panel">
+        <div>
+          <strong id="supportIdentity">Аккаунт NettleVPN</strong>
+          <p id="telegramStatus" class="support-muted">Проверяем Telegram…</p>
+        </div>
+        <button type="button" class="button button-secondary" id="connectTelegram" hidden>Подключить Telegram</button>
+      </section>
+
+      <section class="support-layout">
+        <aside class="app-panel support-list-panel">
+          <div class="support-panel-heading">
+            <div><h2>Обращения</h2><p>История запросов и ответов.</p></div>
+            <button type="button" class="support-icon-button" id="refreshSupport" aria-label="Обновить обращения" title="Обновить">↻</button>
+          </div>
+          <button type="button" class="button button-primary support-new-button" id="newTicket">Новое обращение</button>
+          <div class="support-ticket-list" id="supportTickets">
+            <p class="support-muted">Загружаем обращения…</p>
+          </div>
+        </aside>
+
+        <section class="app-panel support-chat-panel">
+          <div class="support-chat-heading" id="supportChatHeading">
+            <div><h2>Новое обращение</h2><p>Опиши вопрос, и он появится в списке обращений.</p></div>
+          </div>
+
+          <form id="newTicketForm" class="support-compose">
+            <label>Тема обращения
+              <input id="newTicketSubject" maxlength="160" required placeholder="Например, вопрос по подписке">
+            </label>
+            <label>Сообщение
+              <textarea id="newTicketBody" rows="5" maxlength="4000" required placeholder="Опиши, что произошло и чем мы можем помочь."></textarea>
+            </label>
+            <div class="support-compose-footer">
+              <small>Не отправляй пароли, коды входа или полные данные банковской карты.</small>
+              <button type="submit" class="button button-primary" id="createTicketButton">Отправить обращение</button>
+            </div>
+          </form>
+
+          <div id="supportConversation" class="support-conversation" hidden>
+            <div id="supportMessages" class="support-messages"><p class="support-muted">Выбери обращение.</p></div>
+            <form id="replyTicketForm" class="support-reply-form">
+              <label class="sr-only" for="replyTicketBody">Сообщение в поддержку</label>
+              <textarea id="replyTicketBody" rows="3" maxlength="4000" required placeholder="Написать сообщение…"></textarea>
+              <button type="submit" class="button button-primary" id="replyTicketButton">Отправить</button>
+            </form>
+            <p class="support-closed-note" id="supportClosedNote" hidden>Это обращение закрыто. Создай новое, чтобы продолжить общение.</p>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <p class="support-page-message" id="supportPageMessage" role="status" aria-live="polite"></p>
+
+    <footer class="app-footer support-footer">
+      <span>© 2026 NETTLEVPN</span>
+      <nav aria-label="Документы"><a href="./legal.html#agreement">Соглашение</a><a href="./legal.html#privacy">Конфиденциальность</a><a href="./store.html">Магазин</a></nav>
+    </footer>
+  </main>
+  <script src="./support.js?v=1" defer></script>
+  <script src="./bottom-nav.js?v=3" defer></script>
+</body>
+</html>
