@@ -73,21 +73,34 @@
   function quoteDetails() {
     const options = state.catalog?.subscriptionOptions || {};
     const base = Number(state.product?.price_kopecks || 0);
-    const fixed = options.deviceCoefficients || { 1: 0.60, 2: 0.78, 3: 0.92, 4: 1.00 };
-    const extra = Number(options.extraDeviceCoefficient || 0.18);
+    const minDevices = Number(options.minDevices || 4);
+    const maxDevices = Number(options.maxDevices || 100);
+    const extraPrice = Number(options.extraDevicePriceKopecks || 2500);
+    const tiers = options.deviceTierDiscounts || [
+      { from: 4, to: 5, coefficient: 1.00 },
+      { from: 6, to: 9, coefficient: 0.95 },
+      { from: 10, to: 19, coefficient: 0.90 },
+      { from: 20, to: 49, coefficient: 0.85 },
+      { from: 50, to: 100, coefficient: 0.80 }
+    ];
     const terms = options.termCoefficients || { 1: 1, 3: 0.92, 6: 0.85, 12: 0.75 };
-    const coefficient = state.deviceCount <= 4
-      ? Number(fixed[state.deviceCount] || 1)
-      : 1 + (state.deviceCount - 4) * extra;
-    const monthly = Math.round(base * coefficient / 100) * 100;
+    const count = Math.min(maxDevices, Math.max(minDevices, Number(state.deviceCount) || minDevices));
+    const undiscountedMonthly = base + (count - minDevices) * extraPrice;
+    const tier = tiers.find(item => count >= Number(item.from) && count <= Number(item.to));
+    const deviceCoefficient = Number(tier?.coefficient ?? 1);
+    const monthly = Math.round(undiscountedMonthly * deviceCoefficient / 100) * 100;
     const termCoefficient = Number(terms[state.months] || 1);
     const total = Math.round(monthly * state.months * termCoefficient / 100) * 100;
+    const undiscountedTotal = undiscountedMonthly * state.months;
     return {
       total,
       monthly,
+      averageMonthly: Math.round(total / state.months / 100) * 100,
+      undiscountedMonthly,
+      savings: Math.max(0, undiscountedTotal - total),
       termCoefficient,
-      deviceCoefficient: coefficient,
-      discountPercent: Math.round((1 - (monthly / base) * termCoefficient) * 1000) / 10
+      deviceCoefficient,
+      discountPercent: Math.round((1 - total / undiscountedTotal) * 1000) / 10
     };
   }
   function quoteKopecks() {
@@ -122,23 +135,39 @@
     const config = make("div", "store-config");
     const grid = make("div", "store-config-grid");
 
-    const deviceField = make("label", "store-config-field");
+    const deviceField = make("div", "store-config-field");
     deviceField.append(make("span", "", "Устройств в подписке"));
-    const deviceSelect = make("select", "");
-    deviceSelect.id = "storeDeviceCount";
-    const deviceOptions = state.catalog?.subscriptionOptions?.deviceOptions || [1, 2, 3, 4];
-    deviceOptions.forEach(count => {
-      const option = make("option", "", count + (count === 1 ? " устройство" : count < 5 ? " устройства" : " устройств"));
-      option.value = String(count);
-      option.selected = Number(count) === state.deviceCount;
-      deviceSelect.append(option);
-    });
-    deviceSelect.addEventListener("change", () => {
-      state.deviceCount = Number(deviceSelect.value);
+    const quantity = make("div", "store-quantity");
+    const deviceInput = make("input", "store-device-input");
+    deviceInput.id = "storeDeviceCount";
+    deviceInput.type = "number";
+    deviceInput.inputMode = "numeric";
+    deviceInput.min = "4";
+    deviceInput.max = "100";
+    deviceInput.step = "1";
+    deviceInput.value = String(state.deviceCount);
+    deviceInput.setAttribute("aria-label", "Количество устройств в подписке");
+    const setDeviceCount = value => {
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed)) return;
+      state.deviceCount = Math.min(100, Math.max(4, Math.round(parsed)));
+      deviceInput.value = String(state.deviceCount);
       updateQuote();
+    };
+    const minus = make("button", "store-quantity-button", "−");
+    minus.type = "button";
+    minus.setAttribute("aria-label", "Уменьшить количество устройств");
+    minus.addEventListener("click", () => setDeviceCount(state.deviceCount - 1));
+    const plus = make("button", "store-quantity-button", "+");
+    plus.type = "button";
+    plus.setAttribute("aria-label", "Увеличить количество устройств");
+    plus.addEventListener("click", () => setDeviceCount(state.deviceCount + 1));
+    deviceInput.addEventListener("change", () => setDeviceCount(deviceInput.value));
+    deviceInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") setDeviceCount(deviceInput.value);
     });
-    deviceField.append(deviceSelect);
-
+    quantity.append(minus, deviceInput, plus);
+    deviceField.append(quantity, make("small", "store-field-hint", "От 4 до 100 устройств. Один общий ключ для всех."));
     const monthField = make("label", "store-config-field");
     monthField.append(make("span", "", "Срок подписки"));
     const monthSelect = make("select", "");
@@ -166,16 +195,18 @@
     total.append(totalLabel, make("small", "", "итог за выбранный срок"));
 
     
+    const breakdown = make("p", "store-config-breakdown", "");
+    breakdown.id = "storeQuoteBreakdown";
     const baseNote = make(
       "p",
       "store-config-base",
-      "Базовая цена " + rubles(product.price_kopecks) + " за 4 устройства в месяц. Цена за 1–3 устройства рассчитывается по коэффициентам 0,60 / 0,78 / 0,92; 4 устройства — 1,00. Каждое устройство сверх четвёртого добавляет 0,18 базовой цены. Скидка за срок: 3 месяца −8%, 6 месяцев −15%, 12 месяцев −25%."
+      "149 ₽ включают 4 устройства. Каждое дополнительное устройство — 25 ₽ в месяц до скидок. Скидка за объём: от 6 устройств — 5%, от 10 — 10%, от 20 — 15%, от 50 — 20%. Скидка за срок: 3 месяца — 8%, 6 месяцев — 15%, 12 месяцев — 25%."
     );
     const continueButton = make("button", "button button-primary", "Продолжить к оплате");
     continueButton.type = "button";
     continueButton.addEventListener("click", openCheckout);
 
-    config.append(grid, total, baseNote, continueButton);
+    config.append(grid, total, breakdown, baseNote, continueButton);
     card.append(info, config);
     root.append(card);
   }
@@ -183,6 +214,9 @@
   function updateQuote() {
     const amount = $("storeQuote");
     if (amount) amount.textContent = rubles(quoteKopecks());
+    const details = quoteDetails();
+    const breakdown = $("storeQuoteBreakdown");
+    if (breakdown) breakdown.textContent = "За месяц до скидок: " + rubles(details.undiscountedMonthly) + ". Скидка за объём: " + Math.round((1 - details.deviceCoefficient) * 100) + "%; за срок: " + Math.round((1 - details.termCoefficient) * 100) + "%. Экономия: " + rubles(details.savings) + " (" + details.discountPercent + "%).";
     updateCheckoutSummary();
   }
 
@@ -199,6 +233,7 @@
     addSummaryItem(root, "Тариф", state.product.title || "Personal");
     addSummaryItem(root, "Устройства", String(state.deviceCount) + " · один общий ключ");
     addSummaryItem(root, "Срок", monthLabel(state.months));
+    addSummaryItem(root, "Скидка", quoteDetails().discountPercent + "%");
     $("checkoutTotal").textContent = rubles(quoteKopecks());
     updatePayAvailability();
   }
