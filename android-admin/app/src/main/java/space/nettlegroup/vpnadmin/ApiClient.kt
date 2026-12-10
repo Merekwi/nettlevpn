@@ -19,6 +19,9 @@ data class SupportTicket(
     val displayName: String,
     val telegramUsername: String?,
     val lastMessage: String,
+    val lastMessageId: Long,
+    val lastMessageRole: String,
+    val lastMessageAt: String,
     val updatedAt: String
 )
 
@@ -136,6 +139,9 @@ object ApiClient {
                         displayName = item.optString("display_name", "Пользователь"),
                         telegramUsername = item.optString("telegram_username").takeIf { it.isNotBlank() && it != "null" },
                         lastMessage = item.optString("last_message", ""),
+                        lastMessageId = item.optLong("last_message_id"),
+                        lastMessageRole = item.optString("last_message_role", ""),
+                        lastMessageAt = item.optString("last_message_at", ""),
                         updatedAt = item.optString("updated_at", "")
                     )
                 )
