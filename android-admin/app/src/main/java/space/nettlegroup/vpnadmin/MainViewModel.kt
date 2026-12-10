@@ -3,7 +3,10 @@ package space.nettlegroup.vpnadmin
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.firebase.messaging.FirebaseMessaging
+import androidx.work.WorkManager
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,12 +31,20 @@ class MainViewModel(application: android.app.Application) : AndroidViewModel(app
     private val _state = MutableStateFlow(AdminUiState())
     val state = _state.asStateFlow()
     private var accessToken: String? = SecureSessionStore.sessionToken()
+    private var foregroundPollingJob: Job? = null
 
     init {
         if (!accessToken.isNullOrBlank()) {
-            _state.update { it.copy(authenticated = true, notice = "Сессия восстановлена") }
+            _state.update {
+                it.copy(
+                    authenticated = true,
+                    notice = "Сессия восстановлена",
+                    pushStatus = "Фоновая проверка новых сообщений включена (примерно раз в 15 минут)"
+                )
+            }
+            SupportPollingWorker.schedule(getApplication())
             refreshTickets()
-            registerPushToken()
+            startForegroundPolling()
         }
     }
 
@@ -89,8 +100,14 @@ class MainViewModel(application: android.app.Application) : AndroidViewModel(app
                         messages = emptyList()
                     )
                 }
+                _state.update {
+                    it.copy(
+                        pushStatus = "Фоновая проверка новых сообщений включена (примерно раз в 15 минут)"
+                    )
+                }
+                SupportPollingWorker.schedule(getApplication())
                 refreshTickets()
-                registerPushToken()
+                startForegroundPolling()
             } catch (error: Exception) {
                 accessToken = null
                 SecureSessionStore.clearSession()
@@ -205,56 +222,36 @@ class MainViewModel(application: android.app.Application) : AndroidViewModel(app
     }
 
     fun logout() {
-        val token = accessToken
-        viewModelScope.launch {
-            if (!token.isNullOrBlank()) {
-                try { ApiClient.unregisterPush(token) } catch (_: Exception) { }
-            }
-            accessToken = null
-            SecureSessionStore.clearSession()
-            _state.value = AdminUiState(notice = "Сеанс завершён")
-        }
+        foregroundPollingJob?.cancel()
+        foregroundPollingJob = null
+        SupportPollingWorker.cancel(getApplication())
+        accessToken = null
+        SecureSessionStore.clearSession()
+        _state.value = AdminUiState(notice = "Сеанс завершён")
     }
 
     fun clearMessages() {
         _state.update { it.copy(error = null, notice = null) }
     }
 
-    fun onFcmTokenRefreshed(token: String) {
-        SecureSessionStore.saveFcmToken(token)
-        val session = accessToken ?: return
-        viewModelScope.launch {
-            try {
-                ApiClient.registerPush(session, token)
-                _state.update { it.copy(pushStatus = "Push-уведомления включены") }
-            } catch (error: Exception) {
-                _state.update { it.copy(pushStatus = "Не удалось зарегистрировать push: " + error.message) }
+    private fun startForegroundPolling() {
+        if (foregroundPollingJob?.isActive == true) return
+        foregroundPollingJob = viewModelScope.launch {
+            while (isActive) {
+                delay(60_000)
+                if (_state.value.authenticated && !_state.value.refreshing) {
+                    refreshTickets()
+                }
             }
-        }
-    }
-
-    private fun registerPushToken() {
-        val session = accessToken ?: return
-        if (!BuildConfig.FCM_CONFIGURED) {
-            _state.update { it.copy(pushStatus = "Нужна конфигурация Firebase для push-уведомлений") }
-            return
-        }
-        try {
-            FirebaseMessaging.getInstance().token
-                .addOnSuccessListener { token ->
-                    if (token.isNotBlank()) onFcmTokenRefreshed(token)
-                }
-                .addOnFailureListener { error ->
-                    _state.update { it.copy(pushStatus = "Firebase пока не выдал push-токен: " + (error.message ?: "ошибка")) }
-                }
-        } catch (error: Exception) {
-            _state.update { it.copy(pushStatus = "Firebase не настроен: " + (error.message ?: "ошибка")) }
         }
     }
 
     private fun handleApiError(error: Exception) {
         if (error is ApiException && (error.statusCode == 401 || error.statusCode == 403)) {
             accessToken = null
+            foregroundPollingJob?.cancel()
+            foregroundPollingJob = null
+            SupportPollingWorker.cancel(getApplication())
             SecureSessionStore.clearSession()
             _state.update {
                 it.copy(
