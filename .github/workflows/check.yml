@@ -99,7 +99,7 @@ jobs:
           grep -q 'src="./bottom-nav.js' legal.html
           ! grep -q 'label: "Документы"' bottom-nav.js
           grep -q 'src="./admin.js' admin.html
-          grep -q '<h1>Технологичный VPN</h1>' index.html
+          grep -q '<h1>VPN, которым удобно управлять.</h1>' index.html
           ! grep -q 'telegram-web-app.js' app.html
           grep -q 'script.src = "https://telegram.org/js/telegram-web-app.js"' app.js
           grep -q 'не ответил за 7 секунд' app.js
