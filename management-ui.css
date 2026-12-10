@@ -1,0 +1,42 @@
+.management-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0}
+.management-form label{display:grid;gap:7px;min-width:0;color:#526257;font-size:12px;font-weight:750}
+.management-form input,.management-form select,.management-support-reply textarea{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #dfe7e0;border-radius:11px;background:#fff;color:#24352b;font:inherit;font-size:13px;outline:none}
+.management-form input:focus,.management-form select:focus,.management-support-reply textarea:focus{border-color:#6f9c7d;box-shadow:0 0 0 3px rgba(66,132,91,.1)}
+.management-form-action{display:flex;align-items:end}
+.management-form-action .button{width:100%;min-height:43px}
+.management-bot-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin-promo-code{font-weight:850;letter-spacing:.04em}
+.admin-inline-button{padding:7px 10px;border:1px solid #dfe7e0;border-radius:9px;background:#fff;color:#315d43;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.admin-inline-button:hover{background:#f1f7f2;border-color:#b9cbbd}
+.management-support-layout{display:grid;grid-template-columns:minmax(230px,320px) minmax(0,1fr);gap:14px;margin-top:18px}
+.management-support-list{display:grid;align-content:start;gap:7px;max-height:560px;overflow:auto}
+.management-support-ticket{width:100%;padding:11px 12px;text-align:left;border:1px solid #e0e7e1;border-radius:11px;background:#fff;color:#26372c;cursor:pointer}
+.management-support-ticket:hover{background:#f8fbf8;border-color:#b8cdbd}
+.management-support-ticket[aria-pressed="true"]{background:#eff7f0;border-color:#78a487}
+.management-support-ticket strong,.management-support-ticket span{display:block}
+.management-support-ticket strong{font-size:12px;line-height:1.45}
+.management-support-ticket span{margin-top:5px;color:#718076;font-size:10px;line-height:1.45}
+.management-support-chat{min-width:0;border:1px solid #e2e9e3;border-radius:13px;padding:14px;background:#fff}
+.management-support-heading{display:flex;flex-direction:column;gap:4px;padding-bottom:12px;border-bottom:1px solid #e8eee9}
+.management-support-heading strong{font-size:13px}
+.management-support-heading span{color:#718076;font-size:11px}
+.management-support-messages{display:flex;flex-direction:column;gap:10px;max-height:390px;overflow:auto;padding:12px 0}
+.management-support-message{max-width:90%;align-self:flex-start;border:1px solid #e3eae4;border-radius:12px;padding:10px 12px;background:#fafcfa}
+.management-support-message.admin{align-self:flex-end;background:#f0f7f1;border-color:#d2e3d6}
+.management-support-message small{display:block;margin-bottom:6px;color:#718076;font-size:10px}
+.management-support-message p{margin:0;color:#28392e;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.management-support-reply{display:grid;gap:9px;border-top:1px solid #e8eee9;padding-top:12px}
+.management-support-reply textarea{resize:vertical}
+.management-support-reply>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.management-support-reply .button{min-height:40px}
+.store-footer-links{display:flex;flex-wrap:wrap;gap:14px}
+.store-footer-links a{font-size:12px}
+.promo-entry{margin:20px 0;padding:16px;border:1px solid #e2e9e3;border-radius:14px;background:#fbfdfb}
+.promo-entry>label{display:block;margin-bottom:9px;color:#536257;font-size:13px;font-weight:800}
+.promo-entry-controls{display:flex;gap:8px}
+.promo-entry-controls input{flex:1;min-width:0;min-height:44px;padding:10px 13px;border:1px solid #dce5de;border-radius:11px;background:#fff;color:#26372c;font:inherit;font-size:14px;text-transform:uppercase}
+.promo-code-status{min-height:17px;margin:8px 0 0;color:#758078;font-size:11px}
+.promo-code-status.success{color:#34734c}
+.promo-code-status.error{color:#a34848}
+@media(max-width:900px){.management-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.management-support-layout{grid-template-columns:1fr}.management-support-list{max-height:270px}.management-form,.management-bot-form{grid-template-columns:1fr}.promo-entry-controls{flex-wrap:wrap}.promo-entry-controls .button{width:100%}.management-support-reply>div{flex-direction:column}.management-support-reply .button{width:100%}.store-footer-links{flex-direction:column;gap:8px}}
