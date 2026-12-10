@@ -191,7 +191,8 @@
     totalLabel.append(make("small", "", "Стоимость подписки"));
     const amount = make("strong", "", rubles(quoteKopecks()));
     amount.id = "storeQuote";
-    totalLabel.append(amount, make("small", "store-config-monthly", rubles(quoteDetails().averageMonthly) + " в месяц с учётом скидки за срок"));
+    totalLabel.append(amount, make("small", "store-config-monthly", rubles(quoteDetails().averageMonthly) + " в месяц в среднем"));
+    totalLabel.lastChild.id = "storeQuoteMonthly";
     total.append(totalLabel, make("small", "", "итог за выбранный срок"));
 
     
@@ -209,12 +210,15 @@
     config.append(grid, total, breakdown, baseNote, continueButton);
     card.append(info, config);
     root.append(card);
+    updateQuote();
   }
 
   function updateQuote() {
     const amount = $("storeQuote");
     if (amount) amount.textContent = rubles(quoteKopecks());
     const details = quoteDetails();
+    const monthly = $("storeQuoteMonthly");
+    if (monthly) monthly.textContent = rubles(details.averageMonthly) + " в месяц в среднем";
     const breakdown = $("storeQuoteBreakdown");
     if (breakdown) breakdown.textContent = "За месяц до скидок: " + rubles(details.undiscountedMonthly) + ". Скидка за объём: " + Math.round((1 - details.deviceCoefficient) * 100) + "%; за срок: " + Math.round((1 - details.termCoefficient) * 100) + "%. Экономия: " + rubles(details.savings) + " (" + details.discountPercent + "%).";
     updateCheckoutSummary();
