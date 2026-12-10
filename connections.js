@@ -76,7 +76,7 @@
       const card = node("div", "vpn-subscription-link-card");
       card.append(
         node("strong", "", "Одна ссылка подписки для всех устройств"),
-        node("p", "vpn-muted", "Добавь её в Happ как ссылку подписки. Happ отправит идентификатор устройства, и NettleVPN автоматически займёт один слот.")
+        node("p", "vpn-muted", "В Happ выбери добавление подписки по URL и вставь эту ссылку. Не импортируй её как отдельный VLESS-профиль. Happ передаст HWID, после чего NettleVPN займёт один слот.")
       );
       const url = node("code", "vpn-subscription-url", data.subscriptionUrl);
       const copy = node("button", "button button-primary", "Копировать ссылку");
@@ -118,7 +118,7 @@
         const actions = node("div", "connection-actions");
         const remove = node("button", "vpn-mini-button danger", "Освободить слот");
         remove.type = "button";
-        remove.addEventListener("click", () => revokeDevice(device.id, remove));
+        remove.addEventListener("click", () => {\n          if (window.confirm("Освободить слот для этого устройства? Его HWID будет отклоняться при следующих обновлениях подписки.")) revokeDevice(device.id, remove);\n        });
         actions.append(remove);
         row.append(actions);
       }
@@ -133,7 +133,7 @@
         method: "POST",
         body: JSON.stringify({ deviceId: Number(id) })
       });
-      message("Слот освобождён. Это устройство больше не сможет обновить подписку.");
+      message("Слот освобождён. Happ больше не получит обновление подписки для этого HWID. Уже загруженный профиль может работать до смены общего ключа или окончания подписки.");
       await load();
     } catch (error) {
       button.disabled = false;
