@@ -72,7 +72,7 @@
 .support-page .button.is-loading,.admin-page .button.is-loading{position:relative;padding-left:38px}
 .support-page .button.is-loading:before,.admin-page .button.is-loading:before{content:"";position:absolute;left:15px;top:50%;width:13px;height:13px;margin-top:-7px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:support-spin .7s linear infinite}
 .support-icon-button:active,.support-ticket:active{transform:scale(.985)}
-.management-support-ticket{transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.management-support-ticket{transition:transform .2s ease,border-color .2s ease,background .2s ease}.management-support-ticket-enter{animation:support-rise .36s cubic-bezier(.2,.8,.2,1) both}
 .management-support-ticket:hover{transform:translateY(-2px)}
 .management-support-message{transform-origin:bottom left}
 .management-support-message.admin{transform-origin:bottom right}
