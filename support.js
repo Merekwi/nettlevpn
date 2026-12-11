@@ -14,18 +14,19 @@
   }
   function message(text,error=false){$("supportPageMessage").textContent=text||"";$("supportPageMessage").classList.toggle("error",!!error);}
   function formatDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?"":date.toLocaleString("ru-RU",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});}
-  function statusLabel(status){return ({open:"Открыто",waiting_admin:"Ждёт ответа",waiting_user:"Ответ администрации",closed:"Закрыто"})[status]||"Обращение";}
+  function statusLabel(status,ticket){if(ticket?.status==="closed")return "Закрыто";if(ticket?.support_mode==="human")return status==="waiting_admin"?"Ждёт оператора":"Оператор подключён";return "ИИ-помощник";}
   function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
 
   function renderTickets(){
     const root=$("supportTickets");root.replaceChildren();
     if(!state.tickets.length){root.append(node("p","support-muted","Пока нет обращений. Создай первое, если нужна помощь."));return;}
     state.tickets.forEach(ticket=>{
-      const button=node("button","support-ticket");
+      const button=node("button","support-ticket support-ticket-enter");
       button.type="button";button.setAttribute("aria-pressed",String(Number(ticket.id)===Number(state.selectedId)));
       const top=node("span","support-ticket-top");
-      top.append(node("span","support-ticket-code",ticket.ticket_code),node("span","support-ticket-status",statusLabel(ticket.status)));
+      top.append(node("span","support-ticket-code",ticket.ticket_code),node("span","support-ticket-status",statusLabel(ticket.status,ticket)));
       button.append(top,node("span","support-ticket-title",ticket.subject),node("span","support-ticket-preview",ticket.last_message||"Нет сообщений"),node("span","support-ticket-date",formatDate(ticket.updated_at)));
+      button.style.animationDelay=(root.children.length*35)+"ms";
       button.addEventListener("click",()=>selectTicket(Number(ticket.id)));
       root.append(button);
     });
@@ -56,7 +57,8 @@
     if(!messages.length){root.append(node("p","support-muted","Сообщений пока нет."));return;}
     messages.forEach(item=>{
       const admin=item.sender_role==="admin",assistant=item.sender_role==="assistant";
-      const bubble=node("article","support-message"+(admin?" admin":assistant?" assistant":""));
+      const bubble=node("article","support-message support-message-enter"+(admin?" admin":assistant?" assistant":""));
+      bubble.style.animationDelay=(root.children.length*45)+"ms";
       const meta=node("div","support-message-meta");
       meta.append(node("span","support-message-author",admin?"Поддержка NettleVPN":assistant?"AI-помощник NettleVPN":"Вы"),node("time","",formatDate(item.created_at)));
       bubble.append(meta,node("p","support-message-body",item.body));
@@ -64,6 +66,19 @@
       root.append(bubble);
     });
     root.scrollTop=root.scrollHeight;
+  }
+
+  function showMessageSkeleton(){
+    const root=$("supportMessages");root.replaceChildren();
+    for(let i=0;i<4;i++){const skeleton=node("div","support-message-skeleton");skeleton.style.width=(i%2?"72%":"86%");skeleton.style.marginLeft=i%2?"auto":"0";root.append(skeleton);}
+  }
+  function appendTypingIndicator(){
+    const root=$("supportMessages");
+    const typing=node("div","support-typing","");typing.setAttribute("aria-label","ИИ-помощник печатает");
+    const label=node("span","","ИИ-помощник печатает");
+    const dots=node("span","support-typing-dots");
+    for(let i=0;i<3;i++)dots.append(node("i"));
+    typing.append(label,dots);root.append(typing);root.scrollTop=root.scrollHeight;
   }
 
   async function loadMessages(ticketId){
@@ -75,8 +90,13 @@
     const meta=node("div");
     meta.append(node("h2","",ticket.subject),node("p","",ticket.ticket_code+" · "+statusLabel(ticket.status)));
     $("supportChatHeading").append(meta);
+    const mode=node("span","support-mode-pill"+(ticket.support_mode==="human"?" human":""));
+    mode.textContent=ticket.support_mode==="human"?(ticket.status==="waiting_admin"?"Передано оператору · ожидает ответа":"Оператор подключён"):"ИИ-помощник";
+    $("supportChatHeading").append(mode);
+    $("replyTicketBody").placeholder=ticket.support_mode==="human"?"Написать оператору…":"Написать ИИ-помощнику…";
     $("supportClosedNote").hidden=ticket.status!=="closed";
     $("replyTicketForm").hidden=ticket.status==="closed";
+    showMessageSkeleton();
     const data=await api("/api/support/messages?ticketId="+encodeURIComponent(ticketId));
     if(Number(state.selectedId)===Number(ticketId))renderMessages(Array.isArray(data.messages)?data.messages:[]);
     renderTickets();
@@ -116,24 +136,26 @@
     event.preventDefault();if(state.sending)return;
     const subject=$("newTicketSubject").value.trim(),body=$("newTicketBody").value.trim();
     if(!subject||!body){message("Укажи тему и текст обращения.",true);return;}
-    state.sending=true;$("createTicketButton").disabled=true;$("createTicketButton").textContent="Отправляем…";
+    state.sending=true;$("createTicketButton").disabled=true;$("createTicketButton").classList.add("is-loading");$("createTicketButton").textContent="Отправляем…";
     try{
       const data=await api("/api/support/messages",{method:"POST",body:JSON.stringify({subject,body})});
       $("newTicketForm").reset();state.selectedId=Number(data.ticket.id);
       await loadTickets();message("Обращение "+data.ticket.ticket_code+" создано.");
     }catch(error){message("Не удалось отправить обращение: "+error.message,true);}
-    finally{state.sending=false;$("createTicketButton").disabled=false;$("createTicketButton").textContent="Отправить обращение";}
+    finally{state.sending=false;$("createTicketButton").disabled=false;$("createTicketButton").classList.remove("is-loading");$("createTicketButton").textContent="Отправить обращение";}
   }
 
   async function sendReply(event){
     event.preventDefault();if(state.sending||!state.selectedId)return;
     const body=$("replyTicketBody").value.trim();if(!body)return;
-    state.sending=true;$("replyTicketButton").disabled=true;$("replyTicketButton").textContent="Отправляем…";
+    state.sending=true;$("replyTicketButton").disabled=true;$("replyTicketButton").classList.add("is-loading");$("replyTicketButton").textContent="Отправляем…";
     try{
-      await api("/api/support/messages",{method:"POST",body:JSON.stringify({ticketId:state.selectedId,body})});
-      $("replyTicketBody").value="";await loadTickets();message("Сообщение отправлено.");
+      appendTypingIndicator();
+      const result=await api("/api/support/messages",{method:"POST",body:JSON.stringify({ticketId:state.selectedId,body})});
+      $("replyTicketBody").value="";await loadTickets();
+      message(result.assistant?.humanHandoff?"Сообщение передано оператору. ИИ больше не вмешивается.":result.assistant?.escalated?"Обращение передано оператору.":"Ответ ИИ получен.");
     }catch(error){message(error.message==="support_ticket_closed"?"Обращение закрыто. Создай новое.":"Не удалось отправить сообщение: "+error.message,true);}
-    finally{state.sending=false;$("replyTicketButton").disabled=false;$("replyTicketButton").textContent="Отправить";}
+    finally{state.sending=false;$("replyTicketButton").disabled=false;$("replyTicketButton").classList.remove("is-loading");$("replyTicketButton").textContent="Отправить";}
   }
 
   async function boot(){
