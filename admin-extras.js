@@ -107,13 +107,14 @@
     const root=$("adminSupportTickets");root.replaceChildren();
     if(!state.tickets.length){root.append(node("p","admin-empty","Новых обращений пока нет."));return;}
     state.tickets.forEach(ticket=>{
-      const button=node("button","management-support-ticket");
+      const button=node("button","management-support-ticket management-support-ticket-enter");
       button.type="button";button.setAttribute("aria-pressed",String(Number(ticket.id)===Number(state.selectedTicketId)));
       button.append(node("strong","",ticket.ticket_code+" · "+ticket.subject));
       const identity=[ticket.display_name||("Профиль #"+ticket.user_id),ticket.telegram_username?"@"+ticket.telegram_username:null].filter(Boolean).join(" · ");
       const labels={open:"Открыто",waiting_admin:"Ждёт ответа",waiting_user:"Ждёт пользователя",closed:"Закрыто"};
       button.append(node("span","",identity+" · "+(labels[ticket.status]||ticket.status)));
       if(ticket.last_message)button.append(node("span","",ticket.last_message));
+      button.style.animationDelay=(root.children.length*35)+"ms";
       button.addEventListener("click",()=>selectSupportTicket(Number(ticket.id)));
       root.append(button);
     });
@@ -129,6 +130,7 @@
     messages.forEach(item=>{
       const admin=item.sender_role==="admin",assistant=item.sender_role==="assistant";
       const bubble=node("article","management-support-message"+(admin?" admin":assistant?" assistant":""));
+      bubble.style.animationDelay=(root.children.length*45)+"ms";
       bubble.append(node("small","",(admin?"Администрация":assistant?"AI-помощник":"Пользователь")+" · "+date(item.created_at)+(item.source==="telegram"?" · Telegram":" · Сайт")));
       bubble.append(node("p","",item.body));
       root.append(bubble);
@@ -156,14 +158,14 @@
   async function replySupport(event){
     event.preventDefault();if(state.busy||!state.selectedTicketId)return;
     const body=$("adminSupportReply").value.trim();if(!body)return;
-    state.busy=true;$("adminSupportSend").disabled=true;$("adminSupportSend").textContent="Отправляем…";
+    state.busy=true;$("adminSupportSend").disabled=true;$("adminSupportSend").classList.add("is-loading");$("adminSupportSend").textContent="Отправляем…";
     try{
       const result=await api("/api/admin/support/reply",{method:"POST",body:JSON.stringify({ticketId:state.selectedTicketId,body})});
       $("adminSupportReply").value="";
       await loadSupportTickets();
       status("adminSupportMessage",result.telegramNotified?"Ответ отправлен на сайте и продублирован пользователю в Telegram.":"Ответ сохранён на сайте. Telegram не привязан или уведомление не доставлено.");
     }catch(error){status("adminSupportMessage","Не удалось отправить ответ: "+error.message,true);}
-    finally{state.busy=false;$("adminSupportSend").disabled=false;$("adminSupportSend").textContent="Ответить";}
+    finally{state.busy=false;$("adminSupportSend").disabled=false;$("adminSupportSend").classList.remove("is-loading");$("adminSupportSend").textContent="Ответить";}
   }
   async function closeSupport(){
     if(!state.selectedTicketId)return;
