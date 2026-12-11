@@ -19,7 +19,11 @@
 
   function renderTickets(){
     const root=$("supportTickets");root.replaceChildren();
-    if(!state.tickets.length){root.append(node("p","support-muted","Пока нет обращений. Создай первое, если нужна помощь."));return;}
+    if(!state.tickets.length){
+      const empty=node("div","support-empty-state");
+      empty.append(node("span","support-empty-icon","✦"),node("strong","","Здесь пока тихо"),node("p","","Начни новый диалог. ИИ-помощник сначала попробует решить вопрос самостоятельно."));
+      root.append(empty);return;
+    }
     state.tickets.forEach(ticket=>{
       const button=node("button","support-ticket support-ticket-enter");
       button.type="button";button.setAttribute("aria-pressed",String(Number(ticket.id)===Number(state.selectedId)));
@@ -52,7 +56,11 @@
 
   function renderMessages(messages){
     const root=$("supportMessages");root.replaceChildren();
-    if(!messages.length){root.append(node("p","support-muted","Сообщений пока нет."));return;}
+    if(!messages.length){
+      const empty=node("div","support-chat-empty");
+      empty.append(node("span","support-empty-icon","✦"),node("strong","","Диалог начался"),node("p","","Напиши сообщение ниже, и мы продолжим здесь."));
+      root.append(empty);return;
+    }
     messages.forEach(item=>{
       const admin=item.sender_role==="admin",assistant=item.sender_role==="assistant";
       const bubble=node("article","support-message support-message-enter"+(admin?" admin":assistant?" assistant":""));
