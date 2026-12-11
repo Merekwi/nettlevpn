@@ -105,23 +105,33 @@
   }
   function renderSupportTickets(){
     const root=$("adminSupportTickets");root.replaceChildren();
-    if(!state.tickets.length){root.append(node("p","admin-empty","Новых обращений пока нет."));return;}
+    if(!state.tickets.length){
+      const empty=node("div","admin-support-empty");
+      empty.append(node("strong","","Очередь свободна"),node("span","","Здесь появятся только диалоги, которые ИИ передал специалисту."));
+      root.append(empty);return;
+    }
     state.tickets.forEach(ticket=>{
       const button=node("button","management-support-ticket management-support-ticket-enter");
       button.type="button";button.setAttribute("aria-pressed",String(Number(ticket.id)===Number(state.selectedTicketId)));
-      button.append(node("strong","",ticket.ticket_code+" · "+ticket.subject));
+      const labels={open:"Новое",waiting_admin:"Нужен ответ",waiting_user:"Ждём клиента",closed:"Закрыто"};
+      const top=node("span","management-support-ticket-top");
+      top.append(node("span","management-support-ticket-code",ticket.ticket_code),node("span","management-support-ticket-status "+ticket.status,labels[ticket.status]||ticket.status));
       const identity=[ticket.display_name||("Профиль #"+ticket.user_id),ticket.telegram_username?"@"+ticket.telegram_username:null].filter(Boolean).join(" · ");
-      const labels={open:"Открыто",waiting_admin:"Ожидает оператора",waiting_user:"Ответ отправлен · ждём клиента",closed:"Закрыто"};
-      button.append(node("span","",identity+" · "+(labels[ticket.status]||ticket.status)));
-      if(ticket.last_message)button.append(node("span","",ticket.last_message));
+      button.append(top,node("strong","management-support-ticket-subject",ticket.subject),node("span","management-support-ticket-identity",identity));
+      if(ticket.last_message)button.append(node("span","management-support-ticket-preview",ticket.last_message));
+      button.append(node("span","management-support-ticket-date",date(ticket.updated_at)));
       button.style.animationDelay=(root.children.length*35)+"ms";
       button.addEventListener("click",()=>selectSupportTicket(Number(ticket.id)));
       root.append(button);
     });
   }
   function clearSupportConversation(){
-    $("adminSupportHeading").replaceChildren(node("strong","","Выбери обращение"),node("span","","Здесь отображаются только диалоги, переданные оператору."));
-    $("adminSupportMessages").replaceChildren(node("p","admin-empty","Выбери диалог слева, чтобы открыть переписку."));
+    const info=node("div","management-support-heading-info");
+    info.append(node("strong","","Очередь оператора"),node("span","","Выбери переданный диалог, чтобы продолжить переписку."));
+    $("adminSupportHeading").replaceChildren(info,node("span","management-support-mode","Операторская линия"));
+    const empty=node("div","admin-support-empty");
+    empty.append(node("strong","","Выбери диалог"),node("span","","История сообщений появится здесь. Ответы отправляются пользователю на сайте и в Telegram, если он подключён."));
+    $("adminSupportMessages").replaceChildren(empty);
     $("adminSupportReplyForm").hidden=true;
     state.renderedSupportTicketId=null;
     state.supportMessageSignature="";
@@ -129,7 +139,7 @@
   function showAdminMessageSkeleton(){
     const root=$("adminSupportMessages");root.replaceChildren();
     for(let i=0;i<4;i++){
-      const skeleton=node("div","support-message-skeleton");
+      const skeleton=node("div","admin-support-skeleton");
       skeleton.style.width=(i%2?"69%":"82%");
       skeleton.style.marginLeft=i%2?"auto":"0";
       root.append(skeleton);
@@ -137,12 +147,17 @@
   }
   function renderSupportMessages(messages){
     const root=$("adminSupportMessages");root.replaceChildren();
-    if(!messages.length){root.append(node("p","admin-empty","Сообщений пока нет."));return;}
+    if(!messages.length){
+      const empty=node("div","admin-support-empty");
+      empty.append(node("strong","","Пока нет сообщений"),node("span","","Сообщение пользователя появится в этом окне."));
+      root.append(empty);return;
+    }
     messages.forEach(item=>{
       const admin=item.sender_role==="admin",assistant=item.sender_role==="assistant";
-      const bubble=node("article","management-support-message"+(admin?" admin":assistant?" assistant":""));
+      const roleClass=admin?"admin":assistant?"assistant":"user";
+      const bubble=node("article","management-support-message "+roleClass);
       bubble.style.animationDelay=(root.children.length*45)+"ms";
-      bubble.append(node("small","",(admin?"Администрация":assistant?"AI-помощник":"Пользователь")+" · "+date(item.created_at)+(item.source==="telegram"?" · Telegram":" · Сайт")));
+      bubble.append(node("small","management-support-message-meta", (admin?"Вы · оператор":assistant?"ИИ-помощник":"Пользователь")+" · "+date(item.created_at)+(item.source==="telegram"?" · Telegram":" · Сайт")));
       bubble.append(node("p","",item.body));
       root.append(bubble);
     });
@@ -151,11 +166,13 @@
   async function loadSupportConversation(ticketId){
     const ticket=state.tickets.find(item=>Number(item.id)===Number(ticketId));
     if(!ticket){clearSupportConversation();return;}
-    const heading=$("adminSupportHeading");heading.replaceChildren(
+    const heading=$("adminSupportHeading");
+    const info=node("div","management-support-heading-info");
+    info.append(
       node("strong","",ticket.ticket_code+" · "+ticket.subject),
-      node("span","", (ticket.display_name||("Профиль #"+ticket.user_id))+" · "+(ticket.telegram_username?"@"+ticket.telegram_username:"сайт")),
-      node("span","support-mode-pill human",ticket.status==="waiting_admin"?"Ожидает ответа оператора":ticket.status==="waiting_user"?"Ответ отправлен · ждём клиента":"Диалог закрыт")
+      node("span","",(ticket.display_name||("Профиль #"+ticket.user_id))+" · "+(ticket.telegram_username?"@"+ticket.telegram_username:"сайт"))
     );
+    heading.replaceChildren(info,node("span","management-support-mode",ticket.status==="waiting_admin"?"Ожидает ответа оператора":ticket.status==="waiting_user"?"Ответ отправлен · ждём клиента":"Диалог закрыт"));
     $("adminSupportReplyForm").hidden=ticket.status==="closed";
     $("adminSupportClose").hidden=ticket.status==="closed";
     if(state.renderedSupportTicketId!==Number(ticketId))showAdminMessageSkeleton();
