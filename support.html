@@ -37,52 +37,73 @@
 
     <div id="supportWorkspace" hidden>
       <section class="support-toolbar app-panel">
-        <div>
-          <strong id="supportIdentity">Аккаунт NettleVPN</strong>
-          <p id="telegramStatus" class="support-muted">Проверяем Telegram…</p>
+        <div class="support-account">
+          <div class="support-account-mark"><img src="./nettle-mark.svg" alt=""></div>
+          <div class="support-toolbar-copy">
+            <span class="support-toolbar-caption">ЛИЧНЫЙ КАБИНЕТ</span>
+            <strong id="supportIdentity">Аккаунт NettleVPN</strong>
+            <p id="telegramStatus" class="support-muted">Проверяем Telegram…</p>
+          </div>
         </div>
-        <button type="button" class="button button-secondary" id="connectTelegram" hidden>Подключить Telegram</button>
+        <button type="button" class="button button-secondary support-telegram-button" id="connectTelegram" hidden>Подключить Telegram</button>
       </section>
 
       <section class="support-layout">
         <aside class="app-panel support-list-panel">
           <div class="support-panel-heading">
-            <div><h2>Обращения</h2><p>История запросов и ответов.</p></div>
+            <div>
+              <span class="support-section-kicker">ВАША ПОДДЕРЖКА</span>
+              <h2>Диалоги</h2>
+              <p>История и ответы в одном месте.</p>
+            </div>
             <button type="button" class="support-icon-button" id="refreshSupport" aria-label="Обновить обращения" title="Обновить">↻</button>
           </div>
-          <button type="button" class="button button-primary support-new-button" id="newTicket">Новый диалог</button>
+          <button type="button" class="button button-primary support-new-button" id="newTicket"><span class="support-new-plus">＋</span>Новый диалог</button>
+          <div class="support-list-label"><span>ИСТОРИЯ</span><span>АКТИВНОСТЬ</span></div>
           <div class="support-ticket-list" id="supportTickets">
             <p class="support-muted">Загружаем обращения…</p>
           </div>
+          <div class="support-list-footnote"><span class="support-list-footnote-dot"></span>История синхронизируется с аккаунтом</div>
         </aside>
 
         <section class="app-panel support-chat-panel">
+          <div class="support-chat-topline"><span>СООБЩЕНИЯ</span><span class="support-encryption-label"><i></i> Личный диалог</span></div>
           <div class="support-chat-heading" id="supportChatHeading">
-            <div><h2>Новое обращение</h2><p>Опиши вопрос, и он появится в списке обращений.</p></div>
+            <div class="support-chat-heading-copy"><h2>Начнём с вопроса</h2><p>ИИ-помощник NettleVPN поможет разобраться.</p></div>
           </div>
 
-          <p class="support-ai-note">AI-помощник сначала попробует решить простой вопрос. Если потребуется проверка или ты попросишь оператора, обращение перейдёт специалисту. Для ответа модель получает часть данных твоего аккаунта: баланс, подписку, устройства, последние операции и историю обращений. <a href="./legal.html#privacy">Подробнее об обработке данных</a>.</p>
+          <div class="support-ai-note">
+            <span class="support-ai-note-mark">✦</span>
+            <p>Сначала отвечает ИИ-помощник. Когда потребуется специалист, диалог будет передан оператору, и ИИ перестанет вмешиваться. Для ответов ИИ использует данные аккаунта, необходимые для решения вопроса. <a href="./legal.html#privacy">Как обрабатываются данные</a>.</p>
+          </div>
           <form id="newTicketForm" class="support-compose">
-            <label>Тема обращения
+            <div class="support-compose-intro">
+              <span class="support-compose-icon">✳</span>
+              <div><h3>Чем можем помочь?</h3><p>Опиши вопрос одним сообщением. Мы сохраним всю переписку здесь.</p></div>
+            </div>
+            <label>Тема диалога
               <input id="newTicketSubject" maxlength="160" required placeholder="Например, вопрос по подписке">
             </label>
-            <label>Сообщение
-              <textarea id="newTicketBody" rows="5" maxlength="4000" required placeholder="Опиши, что произошло и чем мы можем помочь."></textarea>
+            <label>Твоё сообщение
+              <textarea id="newTicketBody" rows="5" maxlength="4000" required placeholder="Расскажи, что произошло…"></textarea>
             </label>
             <div class="support-compose-footer">
-              <small>Не отправляй пароли, коды входа или полные данные банковской карты.</small>
-              <button type="submit" class="button button-primary" id="createTicketButton">Начать диалог</button>
+              <small><span class="support-safe-icon">⌑</span> Не отправляй пароли, коды входа или данные банковской карты.</small>
+              <button type="submit" class="button button-primary" id="createTicketButton">Начать диалог <span class="support-button-arrow">↗</span></button>
             </div>
           </form>
 
           <div id="supportConversation" class="support-conversation" hidden>
-            <div id="supportMessages" class="support-messages"><p class="support-muted">Выбери обращение.</p></div>
+            <div id="supportMessages" class="support-messages"><p class="support-muted">Выбери диалог.</p></div>
             <form id="replyTicketForm" class="support-reply-form">
               <label class="sr-only" for="replyTicketBody">Сообщение в поддержку</label>
-              <textarea id="replyTicketBody" rows="3" maxlength="4000" required placeholder="Написать сообщение…"></textarea>
-              <button type="submit" class="button button-primary" id="replyTicketButton">Отправить</button>
+              <div class="support-reply-composer">
+                <textarea id="replyTicketBody" rows="2" maxlength="4000" required placeholder="Написать сообщение…"></textarea>
+                <button type="submit" class="button button-primary" id="replyTicketButton" aria-label="Отправить сообщение">Отправить</button>
+              </div>
+              <small class="support-composer-hint">Enter для отправки · Shift + Enter для новой строки</small>
             </form>
-            <p class="support-closed-note" id="supportClosedNote" hidden>Это обращение закрыто. Создай новое, чтобы продолжить общение.</p>
+            <p class="support-closed-note" id="supportClosedNote" hidden>Этот диалог закрыт. Создай новый, чтобы продолжить общение.</p>
           </div>
         </section>
       </section>
