@@ -152,7 +152,7 @@
       $("newTicketForm").reset();state.selectedId=Number(data.ticket.id);
       await loadTickets();message("Обращение "+data.ticket.ticket_code+" создано.");
     }catch(error){message("Не удалось отправить обращение: "+error.message,true);}
-    finally{state.sending=false;$("createTicketButton").disabled=false;$("createTicketButton").classList.remove("is-loading");$("createTicketButton").textContent="Отправить обращение";}
+    finally{state.sending=false;$("createTicketButton").disabled=false;$("createTicketButton").classList.remove("is-loading");$("createTicketButton").textContent="Начать диалог";}
   }
 
   async function sendReply(event){
