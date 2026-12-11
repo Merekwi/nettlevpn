@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./interface-polish.css?v=1">
   <link rel="stylesheet" href="./visual-refresh.css?v=2">
   <link rel="stylesheet" href="./management-ui.css?v=2">
-  <link rel="stylesheet" href="./support.css?v=3">
+  <link rel="stylesheet" href="./support.css?v=4">
 </head>
 <body class="admin-page">
   <main class="admin-shell">
@@ -155,9 +155,9 @@
       </section>
 
       <section class="app-panel admin-vpn-panel">
-        <div class="admin-table-heading"><div><h2>Поддержка пользователей</h2><p>Ответы администрации отправляются только отсюда. Если клиент привязал Telegram, ответ автоматически придёт ему в бот.</p></div><button type="button" class="button button-secondary" id="refreshAdminSupport">Обновить</button></div>
+        <div class="admin-table-heading"><div><span class="support-section-kicker">ОПЕРАТОРСКАЯ</span><h2>Очередь поддержки</h2><p>Здесь только диалоги, переданные ИИ специалисту. Обычные ИИ-консультации остаются приватными.</p></div><button type="button" class="button button-secondary" id="refreshAdminSupport">Обновить</button></div>
         <div class="management-support-layout">
-          <div class="management-support-list" id="adminSupportTickets"><p class="admin-empty">Загружаем обращения…</p></div>
+          <div class="management-support-list" id="adminSupportTickets"><p class="admin-empty">Загружаем очередь поддержки…</p></div>
           <div class="management-support-chat">
             <div class="management-support-heading" id="adminSupportHeading"><strong>Выбери обращение</strong><span>Ответы клиентам отправляются с сайта.</span></div>
             <div class="management-support-messages" id="adminSupportMessages"><p class="admin-empty">Сообщения появятся здесь.</p></div>
@@ -185,7 +185,7 @@
   </main>
   <script src="./admin.js?v=6" defer></script>
   <script src="./admin-vpn.js?v=6" defer></script>
-  <script src="./admin-extras.js?v=6" defer></script>
+  <script src="./admin-extras.js?v=7" defer></script>
 <script src="./motion.js?v=1" defer></script>
 </body>
 </html>
