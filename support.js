@@ -2,7 +2,7 @@
   "use strict";
   const API="https://api.nettlegroup.space";
   const $=id=>document.getElementById(id);
-  const state={user:null,tickets:[],selectedId:null,loading:false,sending:false};
+  const state={user:null,tickets:[],selectedId:null,loading:false,sending:false,renderedTicketId:null,messageSignature:""};
 
   async function api(path,options={}) {
     const headers={Accept:"application/json",...(options.headers||{})};
@@ -45,11 +45,9 @@
   function showNewTicket(){
     $("newTicketForm").hidden=false;
     $("supportConversation").hidden=true;
-    $("supportChatHeading").replaceChildren(
-      node("div","",""),
-    );
-    const heading=$("supportChatHeading").firstChild;
-    heading.append(node("h2","","Новое обращение"),node("p","","Опиши вопрос, и он появится в списке обращений."));
+    const heading=node("div","support-chat-heading-copy");
+    heading.append(node("h2","","Начнём с вопроса"),node("p","","ИИ-помощник NettleVPN поможет разобраться."));
+    $("supportChatHeading").replaceChildren(heading);
   }
 
   function renderMessages(messages){
@@ -74,8 +72,12 @@
   }
   function appendTypingIndicator(){
     const root=$("supportMessages");
-    const typing=node("div","support-typing","");typing.setAttribute("aria-label","ИИ-помощник печатает");
-    const label=node("span","","ИИ-помощник печатает");
+    const ticket=state.tickets.find(item=>Number(item.id)===Number(state.selectedId));
+    const human=ticket?.support_mode==="human";
+    const typing=node("div","support-typing"+(human?" is-human":""),"");
+    const labelText=human?"Передаём сообщение оператору":"ИИ-помощник готовит ответ";
+    typing.setAttribute("aria-label",labelText);
+    const label=node("span","",labelText);
     const dots=node("span","support-typing-dots");
     for(let i=0;i<3;i++)dots.append(node("i"));
     typing.append(label,dots);root.append(typing);root.scrollTop=root.scrollHeight;
@@ -87,8 +89,8 @@
     $("newTicketForm").hidden=true;
     $("supportConversation").hidden=false;
     $("supportChatHeading").replaceChildren();
-    const meta=node("div");
-    meta.append(node("h2","",ticket.subject),node("p","",ticket.ticket_code+" · "+statusLabel(ticket.status)));
+    const meta=node("div","support-chat-heading-copy");
+    meta.append(node("h2","",ticket.subject),node("p","",ticket.ticket_code+" · "+(ticket.support_mode==="human"?"Диалог с оператором":"Диалог с ИИ-помощником")));
     $("supportChatHeading").append(meta);
     const mode=node("span","support-mode-pill"+(ticket.support_mode==="human"?" human":""));
     mode.textContent=ticket.support_mode==="human"?(ticket.status==="waiting_admin"?"Передано оператору · ожидает ответа":"Оператор подключён"):"ИИ-помощник";
@@ -96,9 +98,17 @@
     $("replyTicketBody").placeholder=ticket.support_mode==="human"?"Написать оператору…":"Написать ИИ-помощнику…";
     $("supportClosedNote").hidden=ticket.status!=="closed";
     $("replyTicketForm").hidden=ticket.status==="closed";
-    showMessageSkeleton();
+    if(state.renderedTicketId!==Number(ticketId))showMessageSkeleton();
     const data=await api("/api/support/messages?ticketId="+encodeURIComponent(ticketId));
-    if(Number(state.selectedId)===Number(ticketId))renderMessages(Array.isArray(data.messages)?data.messages:[]);
+    if(Number(state.selectedId)===Number(ticketId)){
+      const messages=Array.isArray(data.messages)?data.messages:[];
+      const signature=messages.map(item=>String(item.id)).join(":");
+      if(state.renderedTicketId!==Number(ticketId)||signature!==state.messageSignature){
+        renderMessages(messages);
+        state.renderedTicketId=Number(ticketId);
+        state.messageSignature=signature;
+      }
+    }
     renderTickets();
   }
 
@@ -176,6 +186,12 @@
   $("connectTelegram").addEventListener("click",connectTelegram);
   $("newTicketForm").addEventListener("submit",createTicket);
   $("replyTicketForm").addEventListener("submit",sendReply);
+  $("replyTicketBody").addEventListener("keydown",event=>{
+    if(event.key==="Enter"&&!event.shiftKey&&!event.isComposing){
+      event.preventDefault();
+      if(!$("replyTicketButton").disabled)$("replyTicketForm").requestSubmit();
+    }
+  });
   boot();
   window.setInterval(async()=>{if(document.visibilityState!=="visible"||!state.user||state.sending)return;try{await loadTickets();}catch(_){}},20000);
 })();
