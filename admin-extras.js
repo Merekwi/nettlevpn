@@ -2,7 +2,7 @@
   "use strict";
   const API="https://api.nettlegroup.space";
   const $=id=>document.getElementById(id);
-  const state={admin:false,promocodes:[],tickets:[],selectedTicketId:null,busy:false};
+  const state={admin:false,promocodes:[],tickets:[],selectedTicketId:null,busy:false,renderedSupportTicketId:null,supportMessageSignature:""};
 
   async function api(path,options={}) {
     const headers={Accept:"application/json",...(options.headers||{})};
@@ -111,7 +111,7 @@
       button.type="button";button.setAttribute("aria-pressed",String(Number(ticket.id)===Number(state.selectedTicketId)));
       button.append(node("strong","",ticket.ticket_code+" · "+ticket.subject));
       const identity=[ticket.display_name||("Профиль #"+ticket.user_id),ticket.telegram_username?"@"+ticket.telegram_username:null].filter(Boolean).join(" · ");
-      const labels={open:"Открыто",waiting_admin:"Ждёт ответа",waiting_user:"Ждёт пользователя",closed:"Закрыто"};
+      const labels={open:"Открыто",waiting_admin:"Ожидает оператора",waiting_user:"Ответ отправлен · ждём клиента",closed:"Закрыто"};
       button.append(node("span","",identity+" · "+(labels[ticket.status]||ticket.status)));
       if(ticket.last_message)button.append(node("span","",ticket.last_message));
       button.style.animationDelay=(root.children.length*35)+"ms";
@@ -120,9 +120,20 @@
     });
   }
   function clearSupportConversation(){
-    $("adminSupportHeading").replaceChildren(node("strong","","Выбери обращение"),node("span","","Ответы клиентам отправляются с сайта."));
-    $("adminSupportMessages").replaceChildren(node("p","admin-empty","Сообщения появятся здесь."));
+    $("adminSupportHeading").replaceChildren(node("strong","","Выбери обращение"),node("span","","Здесь отображаются только диалоги, переданные оператору."));
+    $("adminSupportMessages").replaceChildren(node("p","admin-empty","Выбери диалог слева, чтобы открыть переписку."));
     $("adminSupportReplyForm").hidden=true;
+    state.renderedSupportTicketId=null;
+    state.supportMessageSignature="";
+  }
+  function showAdminMessageSkeleton(){
+    const root=$("adminSupportMessages");root.replaceChildren();
+    for(let i=0;i<4;i++){
+      const skeleton=node("div","support-message-skeleton");
+      skeleton.style.width=(i%2?"69%":"82%");
+      skeleton.style.marginLeft=i%2?"auto":"0";
+      root.append(skeleton);
+    }
   }
   function renderSupportMessages(messages){
     const root=$("adminSupportMessages");root.replaceChildren();
@@ -142,12 +153,22 @@
     if(!ticket){clearSupportConversation();return;}
     const heading=$("adminSupportHeading");heading.replaceChildren(
       node("strong","",ticket.ticket_code+" · "+ticket.subject),
-      node("span","", (ticket.display_name||("Профиль #"+ticket.user_id))+" · "+ticket.status)
+      node("span","", (ticket.display_name||("Профиль #"+ticket.user_id))+" · "+(ticket.telegram_username?"@"+ticket.telegram_username:"сайт")),
+      node("span","support-mode-pill human",ticket.status==="waiting_admin"?"Ожидает ответа оператора":ticket.status==="waiting_user"?"Ответ отправлен · ждём клиента":"Диалог закрыт")
     );
     $("adminSupportReplyForm").hidden=ticket.status==="closed";
     $("adminSupportClose").hidden=ticket.status==="closed";
+    if(state.renderedSupportTicketId!==Number(ticketId))showAdminMessageSkeleton();
     const data=await api("/api/admin/support/messages?ticketId="+encodeURIComponent(ticketId));
-    if(Number(state.selectedTicketId)===Number(ticketId))renderSupportMessages(Array.isArray(data.messages)?data.messages:[]);
+    if(Number(state.selectedTicketId)===Number(ticketId)){
+      const messages=Array.isArray(data.messages)?data.messages:[];
+      const signature=messages.map(item=>String(item.id)).join(":");
+      if(state.renderedSupportTicketId!==Number(ticketId)||signature!==state.supportMessageSignature){
+        renderSupportMessages(messages);
+        state.renderedSupportTicketId=Number(ticketId);
+        state.supportMessageSignature=signature;
+      }
+    }
     renderSupportTickets();
   }
   async function selectSupportTicket(ticketId){
