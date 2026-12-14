@@ -106,7 +106,8 @@ jobs:
           grep -q 'src="./support.js' support.html
           grep -q 't.me/merekwi' support.html
           grep -q 't.me/NettleVPNbot' support.html
-          grep -q 't.me/nettlegroup' index.html
+          grep -q 't.me/NettleVPN_news' index.html
+          grep -q 't.me/nettlevpn' index.html
           grep -q 'WIDEMADE LABS LTD' legal.html
           grep -q '17563386' legal.html
           grep -q 'id="connectionsAuthGate"' connections.html
