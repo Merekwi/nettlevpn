@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="./vpn-subscription.css?v=1">
   <link rel="stylesheet" href="./bottom-nav.css?v=2">
   <link rel="stylesheet" href="./universal-design.css?v=1">
+  <link rel="stylesheet" href="./site-wide-polish.css?v=1">
 </head>
 <body class="app-page">
   <main class="store-shell">
@@ -30,17 +31,24 @@
       <h1>Моя подписка</h1>
       <p>Одна ссылка для Happ. Каждое новое устройство автоматически занимает свободный слот.</p>
     </section>
-    <section class="app-panel" id="connectionsSubscription">
-      <span class="status-label">Загружаем подписку…</span>
+    <section class="app-panel subscription-access-gate" id="connectionsAuthGate" aria-live="polite">
+      <span class="subscription-gate-icon" aria-hidden="true">⌑</span>
+      <h2 id="connectionsGateTitle">Проверяем доступ</h2>
+      <p id="connectionsGateText">Подписка и список устройств доступны только после входа в аккаунт Nettle Verify.</p>
+      <a class="button button-primary" id="connectionsLoginLink" href="./app.html?next=connections.html">Войти в аккаунт</a>
+      <button class="button button-secondary" id="connectionsRetry" type="button" hidden>Проверить ещё раз</button>
     </section>
-    <section class="app-panel">
-      <div class="vpn-subheading"><strong>Зарегистрированные устройства</strong></div>
-      <div class="connections-list" id="connectionsList"><p class="vpn-muted">Загружаем устройства…</p></div>
-    </section>
-    <div class="store-message" id="connectionsMessage" role="status" aria-live="polite"></div>
-    <footer class="app-footer"><span>© 2026 NETTLE GROUP</span><a href="./store.html">Магазин</a></footer>
+    <div id="connectionsPrivate" hidden>
+      <section class="app-panel" id="connectionsSubscription"><span class="vpn-loading-indicator">Загружаем подписку…</span></section>
+      <section class="app-panel">
+        <div class="vpn-subheading"><strong>Зарегистрированные устройства</strong></div>
+        <div class="connections-list" id="connectionsList"><p class="vpn-muted">Загружаем устройства…</p></div>
+      </section>
+      <div class="store-message" id="connectionsMessage" role="status" aria-live="polite"></div>
+    </div>
+    <footer class="app-footer"><span>© 2026 NETTLE GROUP</span><nav class="store-footer-links" aria-label="Полезные ссылки"><a href="./store.html">Магазин</a><a href="./support.html">Поддержка</a><a href="https://t.me/nettlegroup" target="_blank" rel="noopener noreferrer">Telegram Nettle Group</a><a href="./legal.html#route">Юридическая информация</a></nav></footer>
   </main>
-  <script src="./connections.js?v=7" defer></script>
+  <script src="./connections.js?v=8" defer></script>
   <script src="./motion.js?v=1" defer></script>
   <script src="./bottom-nav.js?v=3" defer></script>
 </body>

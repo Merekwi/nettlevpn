@@ -12,6 +12,10 @@
     location.replace(target.toString());
     return;
   }
+  const requestedNext = new URLSearchParams(location.search).get("next");
+  if (requestedNext === "connections.html") {
+    try { sessionStorage.setItem("nettlevpn_login_return_to", requestedNext); } catch (_) {}
+  }
   let currentUser = null;
   let sessionCheckFinished = false;
   let sessionPromise = null;
@@ -140,6 +144,15 @@
     setAppStatus("Вы вошли", true);
     toast("Аккаунт Nettle Verify подключён.");
     if (tg?.MainButton) tg.MainButton.hide();
+    let returnTo = "";
+    try {
+      returnTo = sessionStorage.getItem("nettlevpn_login_return_to") || "";
+      if (returnTo === "connections.html") sessionStorage.removeItem("nettlevpn_login_return_to");
+    } catch (_) {}
+    if (returnTo === "connections.html") {
+      window.location.replace("./connections.html");
+      return;
+    }
   }
 
   function renderSignedOut() {

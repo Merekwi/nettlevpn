@@ -63,6 +63,7 @@ jobs:
           test -s wallet.js
           test -s store.js
           test -s connections.js
+          test -s site-wide-polish.css
           test -s vpn-account.js
           test -s legal.html
           test -s legal.css
@@ -77,6 +78,13 @@ jobs:
           grep -q 'href="./visual-refresh.css' app.html
           grep -q 'src="./motion.js' app.html
           grep -q 'href="./visual-refresh.css' support.html
+          grep -q 'href="./site-wide-polish.css' index.html
+          grep -q 'href="./site-wide-polish.css' app.html
+          grep -q 'href="./site-wide-polish.css' store.html
+          grep -q 'href="./site-wide-polish.css' connections.html
+          grep -q 'href="./site-wide-polish.css' support.html
+          grep -q 'href="./site-wide-polish.css' admin.html
+          grep -q 'href="./site-wide-polish.css' legal.html
           grep -q 'src="./motion.js' support.html
           grep -q 'href="./styles.css' index.html
           grep -q 'href="./styles.css' app.html
@@ -96,6 +104,15 @@ jobs:
           grep -q 'api/wallet/sbp-payments' miniapp.js
           grep -q 'api/support/messages' miniapp.js
           grep -q 'src="./support.js' support.html
+          grep -q 't.me/merekwi' support.html
+          grep -q 't.me/NettleVPNbot' support.html
+          grep -q 't.me/nettlegroup' index.html
+          grep -q 'WIDEMADE LABS LTD' legal.html
+          grep -q '17563386' legal.html
+          grep -q 'id="connectionsAuthGate"' connections.html
+          grep -q 'id="connectionsPrivate"' connections.html
+          grep -q 'nettlevpn_login_return_to' app.js
+          grep -q 'AbortController' connections.js
           grep -q 'src="./admin-extras.js' admin.html
           grep -q 'href="./support.html"' index.html
           grep -q 'id="checkoutTerms"' store.html

@@ -6,17 +6,19 @@
   async function api(path, options = {}) {
     const headers = { Accept: "application/json", ...(options.headers || {}) };
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
-    const response = await fetch(API + path, {
-      method: options.method || "GET",
-      credentials: "include",
-      mode: "cors",
-      cache: "no-store",
-      headers,
-      body: options.body
-    });
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 9000);
+    let response;
+    try {
+      response = await fetch(API + path, { method: options.method || "GET", credentials: "include",
+        mode: "cors", cache: "no-store", headers, body: options.body, signal: controller.signal });
+    } catch (error) {
+      if (error?.name === "AbortError") throw new Error("Сервер не ответил за 9 секунд. Проверь соединение и повтори загрузку.");
+      throw new Error("Не удалось соединиться с Nettle Verify. Проверь интернет и повтори загрузку.");
+    } finally { window.clearTimeout(timeoutId); }
     let data = {};
     try { data = await response.json(); } catch (_) {}
-    if (!response.ok) throw new Error(data.error || ("HTTP " + response.status));
+    if (!response.ok) { const e = new Error(data.error || ("HTTP " + response.status)); e.status = response.status; throw e; }
     return data;
   }
 
@@ -146,18 +148,51 @@
   }
 
   async function load() {
+    const gate = $("connectionsAuthGate");
+    const privateArea = $("connectionsPrivate");
+    const title = $("connectionsGateTitle");
+    const copy = $("connectionsGateText");
+    const login = $("connectionsLoginLink");
+    const retry = $("connectionsRetry");
+    gate.hidden = false;
+    privateArea.hidden = true;
+    title.textContent = "Проверяем доступ";
+    copy.textContent = "Сверяем защищённую сессию Nettle Verify.";
+    login.hidden = true;
+    retry.hidden = true;
     try {
       const session = await api("/api/session");
-      if (!session.authenticated) {
-        message("Сначала войди в аккаунт Nettle Verify.");
-        const link = node("a", "button button-primary", "Войти");
-        link.href = "./app.html";
-        $("connectionsMessage").append(document.createTextNode(" "), link);
+      if (!session.authenticated || !session.user) {
+        title.textContent = "Нужен вход в аккаунт";
+        copy.textContent = "Подписка, персональная ссылка и зарегистрированные устройства доступны только после авторизации.";
+        login.hidden = false;
         return;
       }
+      gate.hidden = true;
+      privateArea.hidden = false;
+      $("connectionsSubscription").replaceChildren(node("span", "vpn-loading-indicator", "Загружаем подписку…"));
+      $("connectionsList").replaceChildren(node("p", "vpn-muted", "Загружаем устройства…"));
       render(await api("/api/vpn/dashboard"));
     } catch (error) {
-      message(error.message || "Не удалось загрузить подписку.", true);
+      if (error.status === 401) {
+        title.textContent = "Нужен вход в аккаунт";
+        copy.textContent = "Подписка и список устройств доступны только после авторизации.";
+        login.hidden = false;
+        return;
+      }
+      if (!privateArea.hidden) {
+        const card = node("div", "vpn-load-error");
+        card.append(node("strong", "", "Не получилось загрузить подписку"), node("p", "", error.message || "Сервис временно недоступен."));
+        const button = node("button", "button button-secondary", "Повторить загрузку");
+        button.type = "button";
+        button.addEventListener("click", load);
+        card.append(button);
+        $("connectionsSubscription").replaceChildren(card);
+      } else {
+        title.textContent = "Не удалось загрузить данные";
+        copy.textContent = error.message || "Проверь интернет и попробуй ещё раз.";
+        retry.hidden = false;
+      }
     }
   }
 
