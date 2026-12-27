@@ -151,3 +151,7 @@
 .support-typing.is-human .support-typing-dots i{background:#8097bd}
 .admin-page .support-section-kicker{margin-bottom:5px}
 @media(max-width:760px){.support-page .app-intro h1{font-size:36px}}
+
+/* Project tags used by the shared Nettle Group support inbox. */
+.support-ticket-project-tag{display:inline-flex;align-items:center;max-width:110px;padding:4px 7px;border-radius:999px;background:#e7eee5;color:#36533c;font-size:8px;font-weight:850;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.support-ticket-top{justify-content:flex-start}
