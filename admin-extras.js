@@ -18,7 +18,7 @@
   function status(id,text,error=false){const el=$(id);if(!el)return;el.textContent=text||"";el.classList.toggle("error",!!error);}
   function date(value){if(!value)return "Без срока";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleString("ru-RU",{dateStyle:"medium",timeStyle:"short"});}
   function projectLabel(slug){
-    return ({nettlegroup:"Nettle Group",nettlevpn:"NettleVPN",palitra:"Palitra",springvision:"SpringVision",znarium:"Знариум",pokazateli:"Показатели",ubm:"UBM"})[String(slug||"").toLowerCase()]||String(slug||"Другой проект").replace(/-/g," ").toUpperCase();
+    return ({nettlegroup:"Nettle Group",nettlevpn:"NettleVPN",palitra:"Palitra",springvision:"SpringVision",znarium:"Знариум",pokazateli:"Показатели","rbc-agency":"RBN Agency","royal-flight":"Royal Alliance","presidential-simulator":"Presidential Simulator",econscope:"EconScope",ubm:"UBM"})[String(slug||"").toLowerCase()]||String(slug||"Другой проект").replace(/-/g," ").toUpperCase();
   }
   function rubles(kopecks){return new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2}).format(Number(kopecks||0)/100)+" ₽";}
 
