@@ -155,3 +155,5 @@
 /* Project tags used by the shared Nettle Group support inbox. */
 .support-ticket-project-tag{display:inline-flex;align-items:center;max-width:110px;padding:4px 7px;border-radius:999px;background:#e7eee5;color:#36533c;font-size:8px;font-weight:850;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .support-ticket-top{justify-content:flex-start}
+
+.support-source-project{display:inline-flex;align-items:center;margin:0 0 16px;padding:7px 12px;border:1px solid rgba(95,130,103,.22);border-radius:999px;background:#eef3ed;color:#36533c;font-size:11px;font-weight:800;letter-spacing:.04em}
