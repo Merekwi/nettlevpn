@@ -1,0 +1,153 @@
+/* NettleVPN · depth and motion layer */
+:root{
+  --depth-green:#347e51;
+  --depth-shadow:0 22px 54px rgba(27,69,41,.12);
+  --depth-ease:cubic-bezier(.2,.75,.25,1);
+}
+
+/* Living atmosphere */
+.landing-page .hero{isolation:isolate;perspective:1500px}
+.landing-page .hero::after{
+  position:absolute;z-index:-1;top:3%;right:-2%;width:min(47vw,590px);aspect-ratio:1;
+  border-radius:50%;pointer-events:none;content:"";
+  background:radial-gradient(circle,rgba(170,211,178,.28) 0%,rgba(198,225,202,.13) 37%,transparent 70%);
+  filter:blur(12px);animation:nettle-aura-drift 13s ease-in-out infinite alternate;
+}
+.app-intro::after{animation:nettle-orbit-breathe 12s ease-in-out infinite}
+.hero-orbit.outer{animation:nettle-orbit-breathe 9s ease-in-out infinite}
+.hero-orbit.inner{animation:orbit-turn 34s linear infinite,nettle-orbit-glow 7s ease-in-out infinite}
+.feature-card::after{animation:nettle-deco-float 9s ease-in-out infinite}
+
+/* Three-dimensional hero composition */
+.hero-visual{perspective:1450px;transform-style:preserve-3d}
+.hero-visual-card{transform-style:preserve-3d;backface-visibility:hidden}
+.hero-visual-back{translate:0 0 -18px;box-shadow:0 30px 65px rgba(31,83,48,.09)}
+.hero-visual-front{translate:0 0 20px;box-shadow:0 28px 68px rgba(25,70,41,.17)}
+.hero-visual-front::before{
+  position:absolute;inset:0;border-radius:inherit;content:"";pointer-events:none;
+  background:linear-gradient(125deg,rgba(255,255,255,.55),transparent 36%,transparent 72%,rgba(196,225,202,.2));
+  opacity:.75;
+}
+.hero-visual-front>*{position:relative;z-index:1}
+.hero-visual::before,.hero-visual::after{
+  position:absolute;z-index:2;display:block;content:"";pointer-events:none;border-radius:50%;
+  transform-style:preserve-3d;
+}
+.hero-visual::before{
+  top:10%;right:7%;width:48px;height:48px;
+  background:radial-gradient(circle at 30% 26%,#fff 0%,#d7ebd9 13%,#80b88d 43%,#39764c 100%);
+  box-shadow:inset -7px -9px 16px rgba(24,78,43,.23),0 16px 30px rgba(30,91,48,.18),0 0 0 9px rgba(255,255,255,.25);
+  animation:nettle-sphere-drift 7s ease-in-out infinite;
+}
+.hero-visual::after{
+  bottom:12%;left:0;width:25px;height:25px;
+  background:radial-gradient(circle at 32% 28%,#fff 0%,#c9e6ce 22%,#5f9a6d 75%);
+  box-shadow:0 10px 24px rgba(29,91,47,.2),0 0 0 6px rgba(255,255,255,.24);
+  animation:nettle-sphere-drift 8.5s ease-in-out infinite reverse;
+}
+
+/* Interactive cards receive their tilt values from depth-effects.js */
+.depth-card{
+  position:relative;
+  transform-style:preserve-3d;
+  backface-visibility:hidden;
+  will-change:transform;
+  transition:
+    transform .48s var(--depth-ease),
+    box-shadow .48s var(--depth-ease),
+    border-color .3s ease,
+    background-color .3s ease;
+}
+.depth-card::before{
+  position:absolute;inset:0;z-index:0;border-radius:inherit;content:"";
+  pointer-events:none;opacity:0;
+  background:radial-gradient(280px circle at var(--depth-pointer-x,50%) var(--depth-pointer-y,50%),rgba(255,255,255,.72),rgba(255,255,255,.12) 38%,transparent 72%);
+  transition:opacity .35s ease;
+}
+.depth-card>*{position:relative;z-index:1}
+.depth-card:hover,.depth-card:focus-within{
+  transform:perspective(1150px) rotateX(var(--depth-rotate-x,0deg)) rotateY(var(--depth-rotate-y,0deg)) translate3d(0,-5px,12px);
+  border-color:#c5dbc9;
+  box-shadow:var(--depth-shadow);
+}
+.depth-card:hover::before,.depth-card:focus-within::before{opacity:.68}
+.depth-card.depth-reset{transition:transform .65s var(--depth-ease),box-shadow .45s ease,border-color .3s ease}
+
+/* Premium light edges and glass surfaces */
+.price-card,.store-product-customizable,.wallet-panel,.checkout-panel,.support-public-contact,.legal-document{
+  position:relative;
+  transform-style:preserve-3d;
+}
+.price-card::before,.store-product-customizable::before,.wallet-panel::before,.checkout-panel::before,.support-public-contact::before,.legal-document::before{
+  position:absolute;top:0;left:8%;right:8%;height:2px;content:"";pointer-events:none;border-radius:0 0 99px 99px;
+  background:linear-gradient(90deg,transparent,#9bc9a4 24%,#4c9562 50%,#b4d9bb 76%,transparent);
+  opacity:.65;transform:scaleX(.62);transform-origin:center;
+  transition:transform .55s var(--depth-ease),opacity .4s ease;
+}
+.price-card:hover::before,.store-product-customizable:hover::before,.wallet-panel:hover::before,.checkout-panel:focus-within::before,.support-public-contact:hover::before,.legal-document:hover::before{
+  opacity:1;transform:scaleX(1);
+}
+.wallet-panel,.support-public-contact{background-image:linear-gradient(135deg,rgba(255,255,255,.98),rgba(241,249,242,.96))}
+.store-product-customizable{background-image:linear-gradient(145deg,#fff 0%,#fbfefb 70%,#f3f8f3 100%)}
+
+/* Buttons with a restrained light sweep */
+.button-primary{position:relative;isolation:isolate;overflow:hidden}
+.button-primary::after{
+  position:absolute;top:-60%;bottom:-60%;left:-45%;width:28%;z-index:0;content:"";
+  pointer-events:none;transform:translateX(-180%) rotate(18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
+  transition:transform .8s var(--depth-ease);
+}
+.button-primary:hover::after{transform:translateX(620%) rotate(18deg)}
+.button-primary>*{position:relative;z-index:1}
+.header-login,.button-secondary,.wallet-topup-button,.support-icon-button{
+  transition:transform .25s var(--depth-ease),box-shadow .25s ease,border-color .25s ease,background .25s ease;
+}
+.header-login:hover,.button-secondary:hover:not(:disabled){box-shadow:0 9px 22px rgba(31,85,47,.09)}
+
+/* Navigation and small state transitions */
+.main-nav a{transition:color .25s ease,opacity .25s ease}
+.main-nav a::after{transition:transform .35s var(--depth-ease)}
+.app-shortcuts>a,.connection-item,.support-ticket,.management-support-ticket{
+  transform-style:preserve-3d;
+  transition:transform .35s var(--depth-ease),box-shadow .35s ease,border-color .3s ease,background .3s ease;
+}
+.app-shortcuts>a:hover{transform:translateY(-3px) perspective(800px) rotateX(1deg)}
+.connection-item:hover,.support-ticket:hover,.management-support-ticket:hover{transform:translateY(-2px) perspective(900px) rotateX(.6deg)}
+input:not([type=checkbox]):not([type=radio]),select,textarea{
+  transition:border-color .22s ease,box-shadow .22s ease,background .22s ease;
+}
+
+/* Slim reading progress at the top edge */
+body::after{
+  position:fixed;top:0;left:0;z-index:1001;width:var(--page-progress,0%);height:3px;content:"";
+  pointer-events:none;background:linear-gradient(90deg,#2c8052,#83b88d,#c6e2ca);
+  box-shadow:0 1px 8px rgba(48,126,75,.22);
+  transition:width .08s linear;
+}
+
+/* Keyframes */
+@keyframes nettle-aura-drift{0%{transform:translate3d(0,0,0) scale(.94);opacity:.55}100%{transform:translate3d(-18px,22px,0) scale(1.06);opacity:1}}
+@keyframes nettle-orbit-breathe{0%,100%{transform:scale(1) rotate(0deg);opacity:.72}50%{transform:scale(1.045) rotate(5deg);opacity:1}}
+@keyframes nettle-orbit-glow{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes nettle-deco-float{0%,100%{transform:translate3d(0,0,0) rotate(0deg)}50%{transform:translate3d(-5px,-8px,0) rotate(5deg)}}
+@keyframes nettle-sphere-drift{0%,100%{translate:0 0 0;scale:1}50%{translate:0 -13px 10px;scale:1.06}}
+
+@media(max-width:760px){
+  .landing-page .hero::after{right:-20%;top:10%;width:90vw;opacity:.65}
+  .hero-visual::before{right:4%;width:38px;height:38px}
+  .hero-visual::after{left:2%;width:20px;height:20px}
+  .depth-card:hover,.depth-card:focus-within{transform:translate3d(0,-2px,0)}
+}
+@media(hover:none),(pointer:coarse){
+  .depth-card{will-change:auto}
+  .depth-card:hover{transform:none;box-shadow:inherit}
+  .depth-card:hover::before{opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .landing-page .hero::after,.app-intro::after,.hero-orbit.outer,.hero-orbit.inner,.feature-card::after,.hero-visual::before,.hero-visual::after{animation:none!important}
+  .hero-visual-front,.hero-visual-back{translate:none!important}
+  .depth-card,.button-primary::after{transition:none!important}
+  .depth-card:hover,.depth-card:focus-within{transform:none!important}
+  body::after{display:none}
+}
