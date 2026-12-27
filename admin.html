@@ -18,6 +18,16 @@
   <link rel="stylesheet" href="./universal-design.css?v=1">
   <link rel="stylesheet" href="./site-wide-polish.css?v=2">
   <link rel="stylesheet" href="./depth-effects.css?v=1">
+
+<style>
+.admin-support-main-heading{align-items:flex-end;gap:22px;flex-wrap:wrap}
+.admin-support-filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.admin-support-filters label{font-size:11px;font-weight:800;letter-spacing:.06em;color:#7a7b70}
+.admin-support-project-filter{min-width:170px;max-width:220px;border:1px solid rgba(123,115,91,.24);border-radius:12px;padding:10px 12px;background:#fffdf6;color:#29382b;font:700 12px 'DM Sans',sans-serif}
+.management-support-project-tag{display:inline-flex;align-items:center;max-width:130px;padding:4px 8px;border-radius:999px;background:#e8efe7;color:#36533c;font-size:9px;font-weight:850;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.management-support-heading-project{display:inline-flex;margin-top:8px;padding:5px 9px;border-radius:999px;background:#e8efe7;color:#36533c;font-size:10px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
+@media(max-width:700px){.admin-support-filters{width:100%}.admin-support-project-filter{flex:1;min-width:120px}.admin-support-main-heading{align-items:flex-start}}
+</style>
 </head>
 <body class="admin-page">
   <main class="admin-shell">
@@ -159,9 +169,25 @@
       </section>
 
       <section class="app-panel admin-vpn-panel admin-support-panel">
-        <div class="admin-table-heading"><div><span class="support-section-kicker">ОПЕРАТОРСКАЯ</span><h2>Очередь поддержки</h2><p>Здесь только диалоги, переданные ИИ специалисту. Обычные ИИ-консультации остаются приватными.</p></div><button type="button" class="button button-secondary" id="refreshAdminSupport">Обновить</button></div>
+        <div class="admin-table-heading admin-support-main-heading">
+          <div><span class="support-section-kicker">NETTLE GROUP · ЕДИНАЯ ОПЕРАТОРСКАЯ</span><h2>Общая поддержка</h2><p>Все обращения подключённых проектов в одной очереди. Метка проекта добавляется автоматически.</p></div>
+          <div class="admin-support-filters">
+            <label for="adminSupportProjectFilter">Проект</label>
+            <select id="adminSupportProjectFilter" class="admin-support-project-filter">
+              <option value="">Все проекты</option>
+              <option value="nettlevpn">NettleVPN</option>
+              <option value="palitra">Palitra</option>
+              <option value="nettlegroup">Nettle Group</option>
+              <option value="springvision">SpringVision</option>
+              <option value="znarium">Знариум</option>
+              <option value="pokazateli">Показатели</option>
+              <option value="ubm">UBM</option>
+            </select>
+            <button type="button" class="button button-secondary" id="refreshAdminSupport">Обновить</button>
+          </div>
+        </div>
         <div class="management-support-layout">
-          <div class="management-support-list" id="adminSupportTickets"><p class="admin-empty">Загружаем очередь поддержки…</p></div>
+          <div class="management-support-list" id="adminSupportTickets"><p class="admin-empty">Загружаем обращения всех проектов…</p></div>
           <div class="management-support-chat">
             <div class="management-support-heading" id="adminSupportHeading"><strong>Выбери обращение</strong><span>Ответы клиентам отправляются с сайта.</span></div>
             <div class="management-support-messages" id="adminSupportMessages"><p class="admin-empty">Сообщения появятся здесь.</p></div>
