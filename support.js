@@ -13,6 +13,7 @@
     return data;
   }
   function message(text,error=false){$("supportPageMessage").textContent=text||"";$("supportPageMessage").classList.toggle("error",!!error);}
+  function projectLabel(slug){return ({nettlegroup:"Nettle Group",nettlevpn:"NettleVPN",palitra:"Palitra",springvision:"SpringVision",znarium:"Знариум",pokazateli:"Показатели",ubm:"UBM"})[String(slug||"").toLowerCase()]||String(slug||"Проект").replace(/-/g," ").toUpperCase();}
   function formatDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?"":date.toLocaleString("ru-RU",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});}
   function statusLabel(status,ticket){if(ticket?.status==="closed")return "Закрыто";if(ticket?.support_mode==="human")return status==="waiting_admin"?"Ждёт оператора":"Оператор подключён";return "ИИ-помощник";}
   function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
@@ -28,7 +29,7 @@
       const button=node("button","support-ticket support-ticket-enter");
       button.type="button";button.setAttribute("aria-pressed",String(Number(ticket.id)===Number(state.selectedId)));
       const top=node("span","support-ticket-top");
-      top.append(node("span","support-ticket-code",ticket.ticket_code),node("span","support-ticket-status",statusLabel(ticket.status,ticket)));
+      top.append(node("span","support-ticket-project-tag",projectLabel(ticket.project_slug)),node("span","support-ticket-code",ticket.ticket_code),node("span","support-ticket-status",statusLabel(ticket.status,ticket)));
       button.append(top,node("span","support-ticket-title",ticket.subject),node("span","support-ticket-preview",ticket.last_message||"Нет сообщений"),node("span","support-ticket-date",formatDate(ticket.updated_at)));
       button.style.animationDelay=(root.children.length*35)+"ms";
       button.addEventListener("click",()=>selectTicket(Number(ticket.id)));
