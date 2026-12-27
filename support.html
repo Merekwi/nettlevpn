@@ -2,141 +2,16 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f8f6">
-  <meta name="description" content="Служба поддержки NettleVPN.">
-  <title>Поддержка — Nettle Group</title>
-  <link rel="icon" href="./nettle-mark.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=12">
-  <link rel="stylesheet" href="./interface-polish.css?v=1">
-  <link rel="stylesheet" href="./visual-refresh.css?v=2">
-  <link rel="stylesheet" href="./support.css?v=6">
-  <link rel="stylesheet" href="./support-premium.css?v=2">
-  <link rel="stylesheet" href="./bottom-nav.css?v=2">
-  <link rel="stylesheet" href="./universal-design.css?v=1">
-  <link rel="stylesheet" href="./site-wide-polish.css?v=2">
-  <link rel="stylesheet" href="./depth-effects.css?v=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Перенаправление — Nettle Group Support</title>
+  <script>
+    location.replace("https://support.nettlegroup.space/" + location.search + location.hash);
+  </script>
 </head>
-<body class="app-page support-page">
-  <main class="support-shell">
-    <header class="app-header">
-      <a class="brand" href="./"><img src="./nettle-mark.svg" alt="" class="brand-mark"><span>nettle<span class="brand-accent">vpn</span></span></a>
-      <a class="text-link" href="./app.html">Личный кабинет</a>
-    </header>
-
-    <section class="app-intro">
-      <div class="eyebrow">NETTLE GROUP / ЕДИНАЯ ПОДДЕРЖКА</div>
-      <h1>Поддержка Nettle Group</h1>
-      <p>Одна система обращений для NettleVPN, Palitra и остальных проектов группы. История переписки и ответы специалистов доступны в одном аккаунте.</p>
-    </section>
-
-    <div id="supportSourceProject" class="support-source-project" hidden></div>
-
-    <section class="support-public-contact" aria-labelledby="supportPublicTitle">
-      <div class="support-public-copy">
-        <span class="support-public-kicker">ОДНА СЛУЖБА · ВСЕ ПРОЕКТЫ</span>
-        <h2 id="supportPublicTitle">Обращение попадёт в общую очередь</h2>
-        <p>Сообщения из подключённых проектов получают метку источника и поступают в единое приложение администрации Nettle Group. Войди через Nettle Verify, чтобы создать обращение и продолжить переписку.</p>
-      </div>
-      <div class="support-public-actions">
-        <a class="button button-primary" href="./app.html">Войти в Nettle Verify</a>
-        <a class="support-public-channel" href="https://t.me/nettlegroup" target="_blank" rel="noopener noreferrer">Новости Nettle Group</a>
-      </div>
-    </section>
-
-    <section class="app-panel support-login" id="supportLogin" hidden>
-      <h2>Войди в аккаунт</h2>
-      <p>Для создания обращения и доступа к общей истории переписки войди в Nettle Verify.</p>
-      <a class="button button-primary" href="./app.html">Войти в Nettle Verify</a>
-    </section>
-
-    <div id="supportWorkspace" hidden>
-      <section class="support-toolbar app-panel">
-        <div class="support-account">
-          <div class="support-account-mark"><img src="./nettle-mark.svg" alt=""></div>
-          <div class="support-toolbar-copy">
-            <span class="support-toolbar-caption">ЛИЧНЫЙ КАБИНЕТ</span>
-            <strong id="supportIdentity">Аккаунт NettleVPN</strong>
-            <p id="telegramStatus" class="support-muted">Проверяем Telegram…</p>
-          </div>
-        </div>
-        <button type="button" class="button button-secondary support-telegram-button" id="connectTelegram" hidden>Подключить Telegram</button>
-      </section>
-
-      <section class="support-layout">
-        <aside class="app-panel support-list-panel">
-          <div class="support-panel-heading">
-            <div>
-              <span class="support-section-kicker">ВАША ПОДДЕРЖКА</span>
-              <h2>Диалоги</h2>
-              <p>История и ответы в одном месте.</p>
-            </div>
-            <button type="button" class="support-icon-button" id="refreshSupport" aria-label="Обновить обращения" title="Обновить">↻</button>
-          </div>
-          <button type="button" class="button button-primary support-new-button" id="newTicket"><span class="support-new-plus">＋</span>Новый диалог</button>
-          <div class="support-list-label"><span>ИСТОРИЯ</span><span>АКТИВНОСТЬ</span></div>
-          <div class="support-ticket-list" id="supportTickets">
-            <p class="support-muted">Загружаем обращения…</p>
-          </div>
-          <div class="support-list-footnote"><span class="support-list-footnote-dot"></span>История синхронизируется с аккаунтом</div>
-        </aside>
-
-        <section class="app-panel support-chat-panel">
-          <div class="support-chat-topline"><span>СООБЩЕНИЯ</span><span class="support-encryption-label"><i></i> Личный диалог</span></div>
-          <div class="support-chat-heading" id="supportChatHeading">
-            <div class="support-chat-heading-copy"><h2>Начнём с вопроса</h2><p>ИИ-помощник NettleVPN поможет разобраться.</p></div>
-          </div>
-
-          <div class="support-ai-note">
-            <span class="support-ai-note-mark">✦</span>
-            <p>Сначала отвечает ИИ-помощник. Когда потребуется специалист, диалог будет передан оператору, и ИИ перестанет вмешиваться. Для ответов ИИ использует данные аккаунта, необходимые для решения вопроса. <a href="./legal.html#privacy">Как обрабатываются данные</a>.</p>
-          </div>
-          <form id="newTicketForm" class="support-compose">
-            <div class="support-compose-intro">
-              <span class="support-compose-icon">✳</span>
-              <div><h3>Чем можем помочь?</h3><p>Опиши вопрос одним сообщением. Мы сохраним всю переписку здесь.</p></div>
-            </div>
-            <label>Тема диалога
-              <input id="newTicketSubject" maxlength="160" required placeholder="Например, вопрос по подписке">
-            </label>
-            <label>Твоё сообщение
-              <textarea id="newTicketBody" rows="5" maxlength="4000" required placeholder="Расскажи, что произошло…"></textarea>
-            </label>
-            <div class="support-compose-footer">
-              <small><span class="support-safe-icon">⌑</span> Не отправляй пароли, коды входа или данные банковской карты.</small>
-              <button type="submit" class="button button-primary" id="createTicketButton">Начать диалог</button>
-            </div>
-          </form>
-
-          <div id="supportConversation" class="support-conversation" hidden>
-            <div id="supportMessages" class="support-messages"><p class="support-muted">Выбери диалог.</p></div>
-            <form id="replyTicketForm" class="support-reply-form">
-              <label class="sr-only" for="replyTicketBody">Сообщение в поддержку</label>
-              <div class="support-reply-composer">
-                <textarea id="replyTicketBody" rows="2" maxlength="4000" required placeholder="Написать сообщение…"></textarea>
-                <button type="submit" class="button button-primary" id="replyTicketButton" aria-label="Отправить сообщение">Отправить</button>
-              </div>
-              <small class="support-composer-hint">Enter для отправки · Shift + Enter для новой строки</small>
-            </form>
-            <p class="support-closed-note" id="supportClosedNote" hidden>Этот диалог закрыт. Создай новый, чтобы продолжить общение.</p>
-          </div>
-        </section>
-      </section>
-    </div>
-
-    <p class="support-page-message" id="supportPageMessage" role="status" aria-live="polite"></p>
-
-    <footer class="app-footer support-footer">
-      <span>© 2026 NETTLE GROUP · ЕДИНАЯ ПОДДЕРЖКА</span>
-      <nav aria-label="Полезные ссылки"><a href="./legal.html#agreement">Соглашение</a><a href="./legal.html#privacy">Конфиденциальность</a><a href="./store.html">Магазин</a><a href="https://t.me/NettleVPN_news" target="_blank" rel="noopener noreferrer">Новости NettleVPN</a><a href="https://t.me/nettlevpn" target="_blank" rel="noopener noreferrer">Канал NettleVPN</a></nav>
-    </footer>
-  </main>
-  <script src="./support.js?v=7" defer></script>
-  <script src="./motion.js?v=1" defer></script>
-  <script src="./bottom-nav.js?v=3" defer></script>
-  <script src="./depth-effects.js?v=1" defer></script>
+<body>
+  <p>Открываем единую поддержку Nettle Group…</p>
+  <p><a id="manual" href="https://support.nettlegroup.space/">Перейти к поддержке</a></p>
+  <script>document.getElementById("manual").href="https://support.nettlegroup.space/"+location.search+location.hash;</script>
 </body>
 </html>
