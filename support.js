@@ -2,6 +2,9 @@
   "use strict";
   const API="https://api.nettlegroup.space";
   const $=id=>document.getElementById(id);
+  const requestedProject=new URLSearchParams(location.search).get("project")||"";
+  const sourceProject=/^[a-z0-9][a-z0-9-]{1,39}$/i.test(requestedProject)?requestedProject.toLowerCase():"";
+  const projectNames={nettlegroup:"Nettle Group",nettlevpn:"NettleVPN",palitra:"Palitra",springvision:"SpringVision",znarium:"Знариум",pokazateli:"Показатели",ubm:"UBM"};
   const state={user:null,tickets:[],selectedId:null,loading:false,sending:false,renderedTicketId:null,messageSignature:""};
 
   async function api(path,options={}) {
@@ -157,7 +160,9 @@
     if(!subject||!body){message("Укажи тему и текст обращения.",true);return;}
     state.sending=true;$("createTicketButton").disabled=true;$("createTicketButton").classList.add("is-loading");$("createTicketButton").textContent="Отправляем…";
     try{
-      const data=await api("/api/support/messages",{method:"POST",body:JSON.stringify({subject,body})});
+      const payload={subject,body};
+      if(sourceProject)payload.projectSlug=sourceProject;
+      const data=await api("/api/support/messages",{method:"POST",body:JSON.stringify(payload)});
       $("newTicketForm").reset();state.selectedId=Number(data.ticket.id);
       await loadTickets();message("Обращение "+data.ticket.ticket_code+" создано.");
     }catch(error){message("Не удалось отправить обращение: "+error.message,true);}
@@ -179,6 +184,11 @@
 
   async function boot(){
     try{
+      const sourceNode=$("supportSourceProject");
+      if(sourceNode&&sourceProject){
+        sourceNode.hidden=false;
+        sourceNode.textContent="Проект: "+(projectNames[sourceProject]||sourceProject);
+      }
       const session=await api("/api/session");
       if(!session.authenticated||!session.user){$("supportLogin").hidden=false;$("supportWorkspace").hidden=true;return;}
       state.user=session.user;$("supportIdentity").textContent=session.user.displayName||"Аккаунт NettleVPN";
