@@ -4,7 +4,7 @@
   const $=id=>document.getElementById(id);
   const requestedProject=new URLSearchParams(location.search).get("project")||"";
   const sourceProject=/^[a-z0-9][a-z0-9-]{1,39}$/i.test(requestedProject)?requestedProject.toLowerCase():"";
-  const projectNames={nettlegroup:"Nettle Group",nettlevpn:"NettleVPN",palitra:"Palitra",springvision:"SpringVision",znarium:"Знариум",pokazateli:"Показатели",ubm:"UBM"};
+  const projectNames={nettlegroup:"Nettle Group",nettlevpn:"NettleVPN",palitra:"Palitra",springvision:"SpringVision",znarium:"Знариум",pokazateli:"Показатели","rbc-agency":"RBN Agency","royal-flight":"Royal Alliance","presidential-simulator":"Presidential Simulator",econscope:"EconScope",ubm:"UBM"};
   const state={user:null,tickets:[],selectedId:null,loading:false,sending:false,renderedTicketId:null,messageSignature:""};
 
   async function api(path,options={}) {
@@ -16,7 +16,7 @@
     return data;
   }
   function message(text,error=false){$("supportPageMessage").textContent=text||"";$("supportPageMessage").classList.toggle("error",!!error);}
-  function projectLabel(slug){return ({nettlegroup:"Nettle Group",nettlevpn:"NettleVPN",palitra:"Palitra",springvision:"SpringVision",znarium:"Знариум",pokazateli:"Показатели",ubm:"UBM"})[String(slug||"").toLowerCase()]||String(slug||"Проект").replace(/-/g," ").toUpperCase();}
+  function projectLabel(slug){return ({nettlegroup:"Nettle Group",nettlevpn:"NettleVPN",palitra:"Palitra",springvision:"SpringVision",znarium:"Знариум",pokazateli:"Показатели","rbc-agency":"RBN Agency","royal-flight":"Royal Alliance","presidential-simulator":"Presidential Simulator",econscope:"EconScope",ubm:"UBM"})[String(slug||"").toLowerCase()]||String(slug||"Проект").replace(/-/g," ").toUpperCase();}
   function formatDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?"":date.toLocaleString("ru-RU",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});}
   function statusLabel(status,ticket){if(ticket?.status==="closed")return "Закрыто";if(ticket?.support_mode==="human")return status==="waiting_admin"?"Ждёт оператора":"Оператор подключён";return "ИИ-помощник";}
   function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
