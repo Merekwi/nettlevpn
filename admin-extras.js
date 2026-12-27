@@ -17,6 +17,9 @@
   function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
   function status(id,text,error=false){const el=$(id);if(!el)return;el.textContent=text||"";el.classList.toggle("error",!!error);}
   function date(value){if(!value)return "Без срока";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleString("ru-RU",{dateStyle:"medium",timeStyle:"short"});}
+  function projectLabel(slug){
+    return ({nettlegroup:"Nettle Group",nettlevpn:"NettleVPN",palitra:"Palitra",springvision:"SpringVision",znarium:"Знариум",pokazateli:"Показатели",ubm:"UBM"})[String(slug||"").toLowerCase()]||String(slug||"Другой проект").replace(/-/g," ").toUpperCase();
+  }
   function rubles(kopecks){return new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2}).format(Number(kopecks||0)/100)+" ₽";}
 
   async function loadPromocodes(){
@@ -94,7 +97,8 @@
 
   async function loadSupportTickets(){
     try{
-      const data=await api("/api/admin/support/tickets");
+      const project=$("adminSupportProjectFilter")?.value||"";
+      const data=await api("/api/admin/support/tickets"+(project?"?project="+encodeURIComponent(project):""));
       state.tickets=Array.isArray(data.tickets)?data.tickets:[];
       if(state.selectedTicketId&&!state.tickets.some(item=>Number(item.id)===Number(state.selectedTicketId)))state.selectedTicketId=null;
       if(!state.selectedTicketId&&state.tickets.length)state.selectedTicketId=Number(state.tickets[0].id);
@@ -107,7 +111,7 @@
     const root=$("adminSupportTickets");root.replaceChildren();
     if(!state.tickets.length){
       const empty=node("div","admin-support-empty");
-      empty.append(node("strong","","Очередь свободна"),node("span","","Здесь появятся только диалоги, которые ИИ передал специалисту."));
+      empty.append(node("strong","","Очередь свободна"),node("span","","Здесь появятся обращения из всех подключённых проектов NettleGroup."));
       root.append(empty);return;
     }
     state.tickets.forEach(ticket=>{
@@ -115,7 +119,7 @@
       button.type="button";button.setAttribute("aria-pressed",String(Number(ticket.id)===Number(state.selectedTicketId)));
       const labels={open:"Новое",waiting_admin:"Нужен ответ",waiting_user:"Ждём клиента",closed:"Закрыто"};
       const top=node("span","management-support-ticket-top");
-      top.append(node("span","management-support-ticket-code",ticket.ticket_code),node("span","management-support-ticket-status "+ticket.status,labels[ticket.status]||ticket.status));
+      top.append(node("span","management-support-project-tag",projectLabel(ticket.project_slug)),node("span","management-support-ticket-code",ticket.ticket_code),node("span","management-support-ticket-status "+ticket.status,labels[ticket.status]||ticket.status));
       const identity=[ticket.display_name||("Профиль #"+ticket.user_id),ticket.telegram_username?"@"+ticket.telegram_username:null].filter(Boolean).join(" · ");
       button.append(top,node("strong","management-support-ticket-subject",ticket.subject),node("span","management-support-ticket-identity",identity));
       if(ticket.last_message)button.append(node("span","management-support-ticket-preview",ticket.last_message));
@@ -170,9 +174,10 @@
     const info=node("div","management-support-heading-info");
     info.append(
       node("strong","",ticket.ticket_code+" · "+ticket.subject),
-      node("span","",(ticket.display_name||("Профиль #"+ticket.user_id))+" · "+(ticket.telegram_username?"@"+ticket.telegram_username:"сайт"))
+      node("span","",(ticket.display_name||("Профиль #"+ticket.user_id))+" · "+(ticket.telegram_username?"@"+ticket.telegram_username:"аккаунт Nettle Group")),
+      node("span","management-support-heading-project","Проект · "+projectLabel(ticket.project_slug))
     );
-    heading.replaceChildren(info,node("span","management-support-mode",ticket.status==="waiting_admin"?"Ожидает ответа оператора":ticket.status==="waiting_user"?"Ответ отправлен · ждём клиента":"Диалог закрыт"));
+    heading.replaceChildren(info,node("span","management-support-mode",ticket.status==="waiting_admin"?"Нужен ответ оператора":ticket.status==="waiting_user"?(ticket.support_mode==="ai"?"ИИ отвечает · можно подключиться":"Ответ отправлен · ждём клиента"):"Диалог закрыт"));
     $("adminSupportReplyForm").hidden=ticket.status==="closed";
     $("adminSupportClose").hidden=ticket.status==="closed";
     if(state.renderedSupportTicketId!==Number(ticketId))showAdminMessageSkeleton();
@@ -285,6 +290,7 @@
   $("promoForm").addEventListener("submit",createPromo);
   $("refreshPromocodes").addEventListener("click",loadPromocodes);
   $("refreshAdminSupport").addEventListener("click",loadSupportTickets);
+  $("adminSupportProjectFilter").addEventListener("change",()=>{state.selectedTicketId=null;state.renderedSupportTicketId=null;state.supportMessageSignature="";loadSupportTickets();});
   $("adminSupportReplyForm").addEventListener("submit",replySupport);
   $("adminSupportClose").addEventListener("click",closeSupport);
   $("supportBotForm").addEventListener("submit",saveBot);
